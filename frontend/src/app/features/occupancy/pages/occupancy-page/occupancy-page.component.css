@@ -1,0 +1,135 @@
+.occupancy-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.page-header,
+.page-actions,
+.filters-grid__form,
+.summary-grid {
+  display: flex;
+}
+
+.page-header {
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--cm-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.page-actions {
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filters-grid {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition:
+    max-height 180ms ease,
+    opacity 140ms ease;
+}
+
+.filters-grid.is-open {
+  max-height: 12rem;
+  opacity: 1;
+}
+
+.filters-grid__form {
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.filters-grid__form label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 11rem;
+}
+
+.filters-grid__compact {
+  min-width: 13rem;
+}
+
+.summary-grid {
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.summary-card,
+.panel {
+  border: 1px solid var(--cm-border);
+  border-radius: 1.5rem;
+  background: rgba(8, 13, 24, 0.84);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.16);
+}
+
+.summary-card {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 13rem;
+  padding: 1rem 1.1rem;
+}
+
+.summary-card span,
+.summary-card small {
+  color: var(--cm-muted);
+}
+
+.panel {
+  padding: 1rem;
+}
+
+.info {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: rgba(198, 88, 88, 0.18);
+  color: #ffdada;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+}
+
+input,
+button.secondary {
+  border: 1px solid var(--cm-border);
+  border-radius: 0.9rem;
+  background: rgba(12, 18, 30, 0.72);
+  color: var(--cm-text);
+  padding: 0.72rem 0.9rem;
+  font: inherit;
+}
+
+button.secondary {
+  border-radius: 999px;
+  cursor: pointer;
+  background: transparent;
+  padding-inline: 1.15rem;
+}
+
+@media (max-width: 960px) {
+  .page-header,
+  .filters-grid__form,
+  .summary-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

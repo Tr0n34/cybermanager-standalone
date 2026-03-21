@@ -1,0 +1,74 @@
+<section class="occupancy-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">administration</p>
+      <h1>Statistique d'occupation</h1>
+      <p>Taux d'occupation par poste sur une plage de dates configurable.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="secondary" (click)="toggleFilters()">Filtres</button>
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Date de debut</span>
+        <input formControlName="startDate" type="date" (change)="load()" />
+      </label>
+      <label>
+        <span>Date de fin</span>
+        <input formControlName="endDate" type="date" (change)="load()" />
+      </label>
+      <label class="filters-grid__compact">
+        <span>Heures d'ouverture / jour</span>
+        <input formControlName="openHoursPerDay" type="number" min="1" step="0.5" (input)="load()" />
+      </label>
+    </form>
+  </section>
+
+  @if (errorMessage()) {
+    <p class="info info--error">{{ errorMessage() }}</p>
+  }
+
+  @if (summary()) {
+    <section class="summary-grid">
+      <article class="summary-card">
+        <span>Plage</span>
+        <strong>{{ summary()!.startDate }} au {{ summary()!.endDate }}</strong>
+        <small>{{ summary()!.daysCount }} jour(s)</small>
+      </article>
+      <article class="summary-card">
+        <span>Ouverture</span>
+        <strong>{{ hoursLabel(summary()!.openHoursPerDay) }}</strong>
+        <small>par jour et par poste</small>
+      </article>
+      <article class="summary-card">
+        <span>Occupation totale</span>
+        <strong>{{ hoursLabel(summary()!.totalOccupiedHours) }}</strong>
+        <small>{{ percentLabel(summary()!.totalOccupancyRatePercent) }}</small>
+      </article>
+    </section>
+
+    <section class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Poste</th>
+            <th>Heures occupees</th>
+            <th>Taux d'occupation</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of occupancyItems(); track item.workstationId) {
+            <tr>
+              <td>{{ item.workstationName }}</td>
+              <td>{{ hoursLabel(item.occupiedHours) }}</td>
+              <td>{{ percentLabel(item.occupancyRatePercent) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</section>
