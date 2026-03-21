@@ -1,0 +1,107 @@
+@if (loading()) {
+  <section class="dashboard">
+    <p>Chargement du suivi du jour...</p>
+  </section>
+} @else {
+  <section class="dashboard">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">monitoring</p>
+        <h1>Tableau de bord</h1>
+      </div>
+      <div class="page-actions">
+        <p class="info">Argent encaisse: {{ money(totalCollected()) }}</p>
+        <p class="info">Dette creee: {{ money(totalDebt()) }}</p>
+      </div>
+    </header>
+
+    <section class="panel dashboard__workspace">
+      <header class="workspace-header">
+        <h2>Suivi du jour</h2>
+      </header>
+
+      <table class="sessions-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Etat</th>
+            <th>Compteur</th>
+            <th>Credit</th>
+            <th>A payer</th>
+            <th class="sessions-table__actions-head">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (customer of monitoringRows(); track customer.id) {
+            <tr [class.is-selected]="isMonitoringDetailOpen(customer.id)">
+              <td>
+                <button type="button" class="link-button" (click)="toggleMonitoringDetail(customer)">
+                  {{ customer.name }}
+                </button>
+                <small>{{ customerTypeLabel(customer.customerType) }}</small>
+              </td>
+              <td><span class="status-pill">{{ customer.state }}</span></td>
+              <td class="mono">{{ durationLabel(customer.consumedMinutes) }}</td>
+              <td class="mono">
+                {{ remainingCreditLabel(customer) }}
+              </td>
+              <td class="mono">{{ money(amountDue(customer)) }}</td>
+              <td class="sessions-table__actions">
+                <button
+                  type="button"
+                  class="secondary action-button detail-button"
+                  (click)="toggleMonitoringDetail(customer)"
+                >
+                  <span class="detail-button__icon">+</span>
+                </button>
+              </td>
+            </tr>
+            @if (isMonitoringDetailOpen(customer.id) && monitoringDetail()) {
+              <tr class="detail-row">
+                <td colspan="6">
+                  <section class="inline-detail">
+                    <section class="detail-toolbar">
+                      <h3>Lignes de session</h3>
+                    </section>
+
+                    @if (!monitoringDetail()!.sales.length && !monitoringDetail()!.sessions.length) {
+                      <p class="detail-empty">Aucune ligne rattachee.</p>
+                    } @else {
+                      <ul class="timeline">
+                        @for (sale of monitoringDetail()!.sales; track sale.createdAt + sale.label) {
+                          <li [class.timeline__debt]="sale.debtLinked">
+                            <div class="timeline__body">
+                              <div class="timeline__title-row">
+                                <strong>{{ sale.label }}</strong>
+                                <span class="timeline__type">{{ sale.debtLinked ? 'Dette' : 'Vente' }}</span>
+                              </div>
+                              <small>{{ sale.createdAt }}</small>
+                            </div>
+                            <div class="timeline__tail">
+                              <span class="mono">{{ money(sale.priceCents) }}</span>
+                            </div>
+                          </li>
+                        }
+                        @for (session of monitoringDetail()!.sessions; track session.startedAt + session.label) {
+                          <li>
+                            <div class="timeline__body">
+                              <div class="timeline__title-row">
+                                <strong>{{ session.label }}</strong>
+                                <span class="timeline__type">Session</span>
+                              </div>
+                              <small>{{ session.startedAt }} {{ session.stoppedAt }}</small>
+                            </div>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </section>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </section>
+  </section>
+}

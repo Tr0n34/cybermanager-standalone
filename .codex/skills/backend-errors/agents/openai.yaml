@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend Errors"
+  short_description: "Review externalized backend errors"
+  default_prompt: "Use $backend-errors to review or update CyberManager backend error propagation, externalized error catalog loading, and transport error mapping."

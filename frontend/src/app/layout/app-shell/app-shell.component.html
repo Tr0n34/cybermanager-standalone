@@ -1,0 +1,51 @@
+<div class="shell">
+  <aside class="shell__sidebar">
+    <div class="shell__brand">
+      <p>CyberManager</p>
+      <span>Tauri 2 + Angular 21</span>
+    </div>
+
+    <nav class="shell__nav">
+      @for (group of navigationGroups; track group.label) {
+        <section class="shell__nav-group">
+          <div
+            class="shell__nav-heading"
+            (click)="toggleGroup(group.label)"
+            (keydown.enter)="toggleGroup(group.label)"
+            (keydown.space)="toggleGroup(group.label); $event.preventDefault()"
+            tabindex="0"
+            role="button"
+            [attr.aria-expanded]="isGroupOpen(group.label)"
+          >
+            <p class="shell__nav-title">{{ group.label }}</p>
+
+            <button
+              type="button"
+              class="shell__group-toggle"
+              (click)="toggleGroup(group.label); $event.stopPropagation()"
+              [attr.aria-label]="isGroupOpen(group.label) ? 'Fermer le sous-menu' : 'Ouvrir le sous-menu'"
+            >
+              {{ isGroupOpen(group.label) ? '-' : '+' }}
+            </button>
+          </div>
+
+          <div class="shell__nav-links" [class.is-collapsed]="!isGroupOpen(group.label)">
+            @for (link of group.links; track link.route) {
+              <a [routerLink]="link.route" routerLinkActive="is-active" class="shell__nav-link">
+                {{ link.label }}
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </nav>
+
+    <div class="shell__footer">
+      <button type="button" class="shell__logout" (click)="logout()">Deconnexion</button>
+    </div>
+  </aside>
+
+  <main class="shell__content">
+    <router-outlet />
+  </main>
+</div>

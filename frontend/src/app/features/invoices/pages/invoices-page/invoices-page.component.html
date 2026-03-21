@@ -1,0 +1,347 @@
+<section class="invoices-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">sales</p>
+      <h1>Factures</h1>
+      <p>Recherche ciblee, creation manuelle, annulation et regeneration PDF.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="secondary" (click)="toggleFilters()">Filtres</button>
+      <button type="button" (click)="openCreateModal()">Creer une nouvelle facture</button>
+      @if (infoMessage()) { <p class="action-message">{{ infoMessage() }}</p> }
+      @if (errorMessage()) { <p class="action-message action-message--error">{{ errorMessage() }}</p> }
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label><span>Numero</span><input formControlName="number" type="text" (input)="resetAndLoad()" /></label>
+      <label><span>Client</span><input formControlName="customer" type="text" (input)="resetAndLoad()" /></label>
+      <label class="filters-grid__compact">
+        <span>Date d'edition du</span>
+        <input formControlName="startDate" type="date" (change)="resetAndLoad()" />
+      </label>
+      <label class="filters-grid__compact">
+        <span>au</span>
+        <input formControlName="endDate" type="date" (change)="resetAndLoad()" />
+      </label>
+      <label class="filters-grid__compact">
+        <span>Par page</span>
+        <select formControlName="pageSize" (change)="resetAndLoad()">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+        </select>
+      </label>
+    </form>
+  </section>
+
+  <div class="page-layout">
+    <section class="panel">
+      <h2>Resultats ({{ totalInvoices() }})</h2>
+      @if (!invoices().length) {
+        <p class="empty">Aucune facture pour ces filtres.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Numero</th>
+              <th>Client</th>
+              <th>Date d'edition</th>
+              <th>Statut</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (invoice of invoices(); track invoice.id) {
+              <tr (click)="select(invoice.id)">
+                <td>{{ invoice.number }}</td>
+                <td>{{ invoice.customerName }}</td>
+                <td>{{ invoice.issuedAt }}</td>
+                <td>{{ invoice.status }}</td>
+                <td>{{ money(invoice.totalCents) }}</td>
+                <td class="table-action-cell">
+                  <button
+                    type="button"
+                    class="table-delete-button"
+                    title="Supprimer definitivement"
+                    aria-label="Supprimer definitivement la facture"
+                    (click)="$event.stopPropagation(); deleteInvoice(invoice.id)"
+                  >
+                    -
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (hasMultiplePages()) {
+          <div class="list-pagination">
+            <button type="button" class="secondary" [disabled]="currentPage() <= 1" (click)="previousPage()">
+              Precedent
+            </button>
+            <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
+            <button type="button" class="secondary" [disabled]="currentPage() >= totalPages()" (click)="nextPage()">
+              Suivant
+            </button>
+          </div>
+        }
+      }
+    </section>
+
+    @if (hasSelectedInvoice()) {
+      <aside class="panel side">
+        <section>
+          <h2>Detail</h2>
+          <p>{{ selectedInvoice()!.number }} - {{ selectedInvoice()!.status }}</p>
+          <div class="invoice-parties">
+            <article class="invoice-party">
+              <span>Emetteur</span>
+              <strong>{{ selectedInvoice()!.issuer.legalName }}</strong>
+              <small>{{ selectedInvoice()!.issuer.registrationNumber }}</small>
+              <small>{{ selectedInvoice()!.issuer.taxIdentifier }}</small>
+              <small>{{ selectedInvoice()!.issuer.phone }}</small>
+              <small>{{ selectedInvoice()!.issuer.address }}</small>
+              <small>{{ selectedInvoice()!.issuer.email }}</small>
+            </article>
+            <article class="invoice-party">
+              <span>Destinataire</span>
+              <strong>{{ selectedInvoice()!.recipient.name }}</strong>
+              <small>{{ selectedInvoice()!.recipient.address }}</small>
+              <small>{{ selectedInvoice()!.recipient.email }}</small>
+            </article>
+          </div>
+          <ul class="lines">
+            @for (line of selectedInvoice()!.lines; track line.label) {
+              <li>
+                <div>
+                  <strong>{{ line.label }}</strong>
+                  <small>Qte {{ line.quantity }} - HT {{ money(line.totalHtCents) }} - TVA {{ money(line.vatCents) }}</small>
+                </div>
+                <span>{{ money(line.totalCents) }}</span>
+              </li>
+            }
+          </ul>
+          <div class="invoice-totals">
+            <span>Total HT: {{ money(selectedInvoice()!.totalHtCents) }}</span>
+            <span>TVA: {{ money(selectedInvoice()!.totalVatCents) }}</span>
+            <strong>Total TTC: {{ money(selectedInvoice()!.totalCents) }}</strong>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="secondary" (click)="reissueSelected()">Visualiser PDF</button>
+            <button type="button" class="danger" (click)="cancelSelected()">Annuler</button>
+          </div>
+        </section>
+      </aside>
+    }
+  </div>
+
+  @if (createModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCreateModal()">
+      <section class="modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="createForm" (ngSubmit)="createManual()">
+          <header class="modal__header">
+            <div>
+              <p>Creation</p>
+              <h2>Nouvelle facture</h2>
+            </div>
+          </header>
+
+          <section class="invoice-sheet">
+            <div class="invoice-sheet__topband"></div>
+            <div class="invoice-sheet__title-row">
+              <div>
+                <p class="invoice-sheet__eyebrow">Document fiscal</p>
+                <h3>FACTURE</h3>
+              </div>
+              <div class="invoice-sheet__meta">
+                <span>Modele de facture HT / TVA / TTC</span>
+                <strong>Le logo sera ajoute plus tard</strong>
+              </div>
+            </div>
+
+            <div class="invoice-sheet__party-grid">
+              <section class="invoice-sheet__party-card">
+                <h4>Emetteur</h4>
+                <label class="modal__field">
+                  <span>Societe</span>
+                  <input formControlName="issuerLegalName" type="text" />
+                </label>
+                <label class="modal__field">
+                  <span>RCCM / SIRET</span>
+                  <input formControlName="issuerRegistrationNumber" type="text" />
+                </label>
+                <label class="modal__field">
+                  <span>Identifiant fiscal</span>
+                  <input formControlName="issuerTaxIdentifier" type="text" />
+                </label>
+                <label class="modal__field">
+                  <span>Telephone</span>
+                  <input formControlName="issuerPhone" type="text" />
+                </label>
+                <label class="modal__field">
+                  <span>Email</span>
+                  <input formControlName="issuerEmail" type="email" />
+                </label>
+                <label class="modal__field modal__field--stacked">
+                  <span>Adresse</span>
+                  <textarea formControlName="issuerAddress" rows="3"></textarea>
+                </label>
+              </section>
+
+              <section class="invoice-sheet__party-card">
+                <h4>Destinataire</h4>
+                <label class="modal__field">
+                  <span>Abonne existant</span>
+                  <div class="customer-lookup">
+                    <input
+                      formControlName="existingCustomerQuery"
+                      type="text"
+                      autocomplete="off"
+                      placeholder="Commencer par les premieres lettres"
+                      (focus)="openCustomerSuggestions()"
+                      (click)="openCustomerSuggestions()"
+                      (input)="onCustomerQueryChanged()"
+                    />
+                    @if (customerSuggestionsOpen()) {
+                      <div class="customer-lookup__list">
+                        @if (customerSuggestions().length) {
+                          @for (customer of customerSuggestions(); track customer.id) {
+                            <button
+                              type="button"
+                              class="customer-lookup__option"
+                              (click)="selectSuggestedCustomer(customer)"
+                            >
+                              <strong>{{ customer.fullName }}</strong>
+                              <span>Abonne</span>
+                            </button>
+                          }
+                        } @else {
+                          <p class="customer-lookup__empty">Aucun abonne pour cette saisie.</p>
+                        }
+                      </div>
+                    }
+                  </div>
+                </label>
+                <label class="modal__field">
+                  <span>Nom client</span>
+                  <input
+                    formControlName="recipientName"
+                    type="text"
+                    (input)="onRecipientNameChanged($any($event.target).value)"
+                  />
+                </label>
+                <label class="modal__field">
+                  <span>Email client</span>
+                  <input formControlName="recipientEmail" type="email" />
+                </label>
+                <label class="modal__field modal__field--stacked">
+                  <span>Adresse client</span>
+                  <textarea formControlName="recipientAddress" rows="4"></textarea>
+                </label>
+              </section>
+            </div>
+
+            @if (selectedCustomerDetails()) {
+              <section class="modal__preview panel-like">
+                <div class="modal__preview-header">
+                  <strong>{{ selectedCustomerDetails()!.fullName }}</strong>
+                  <span>{{ selectedCustomerDetails()!.remainingMinutes }} min restantes</span>
+                </div>
+                <p class="modal__preview-title">Achats connus du dernier passage</p>
+                @if (selectedCustomerRecentPurchases().length) {
+                  <ul class="preview-lines">
+                    @for (purchase of selectedCustomerRecentPurchases(); track purchase.label + purchase.occurredAt) {
+                      <li>
+                        <span>{{ purchase.label }}</span>
+                        <strong>{{ money(purchase.amountCents) }}</strong>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="empty">Aucun achat recent trouve pour cet abonne.</p>
+                }
+              </section>
+            }
+          </section>
+
+          <section class="invoice-lines-editor">
+            <header class="invoice-lines-editor__header">
+              <h3>Lignes de facture</h3>
+              <button type="button" class="secondary" (click)="addDraftLine()">Ajouter une ligne</button>
+            </header>
+            <div class="invoice-lines-editor__list">
+              @for (line of draftLines(); track line.id) {
+                <div class="invoice-line-row">
+                  <label class="invoice-line-row__product">
+                    <span>Produit</span>
+                    <select
+                      [value]="line.productId ?? ''"
+                      (change)="updateDraftLineProduct(line.id, +$any($event.target).value)"
+                    >
+                      <option value="">Choisir un produit</option>
+                      @for (product of availableProducts(); track product.id) {
+                        <option [value]="product.id">{{ product.name }} - {{ money(product.priceCents) }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="invoice-line-row__qty">
+                    <span>Qte</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      [value]="line.quantity"
+                      (input)="updateDraftLineQuantity(line.id, +$any($event.target).value)"
+                    />
+                  </label>
+                  <label class="invoice-line-row__price">
+                    <span>Prix HT (EUR)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [value]="centsToEuroAmount(line.unitPriceHtCents)"
+                      (input)="updateDraftLineUnitPriceHt(line.id, +$any($event.target).value)"
+                    />
+                  </label>
+                  <label class="invoice-line-row__price">
+                    <span>TVA (EUR)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [value]="centsToEuroAmount(line.vatCents)"
+                      (input)="updateDraftLineVat(line.id, +$any($event.target).value)"
+                    />
+                  </label>
+                  <div class="invoice-line-row__total">
+                    <span>Total TTC</span>
+                    <strong>{{ money(lineTotalCents(line)) }}</strong>
+                  </div>
+                  <button type="button" class="secondary invoice-line-row__remove" (click)="removeDraftLine(line.id)">
+                    Retirer
+                  </button>
+                </div>
+              }
+            </div>
+          </section>
+
+          <div class="modal__summary">
+            <span>Total HT {{ money(draftTotalHtCents()) }}</span>
+            <span>Total TVA {{ money(draftTotalVatCents()) }}</span>
+            <strong>Total TTC {{ money(draftTotalCents()) }}</strong>
+          </div>
+
+          <div class="modal__actions">
+            <button type="button" class="secondary" (click)="closeCreateModal()">Annuler</button>
+            <button type="submit" [disabled]="creating()">
+              {{ creating() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

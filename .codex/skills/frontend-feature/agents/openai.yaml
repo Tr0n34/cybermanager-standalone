@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Feature"
+  short_description: "Review Angular feature architecture"
+  default_prompt: "Use $frontend-feature to review or update CyberManager Angular features against project architecture and UI rules."

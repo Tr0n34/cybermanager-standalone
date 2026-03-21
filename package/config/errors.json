@@ -1,0 +1,48 @@
+{
+  "errors": {
+    "CONFIGURATION_ERROR": {
+      "message": "La configuration runtime de CyberManager est incomplete.",
+      "status": 500
+    },
+    "SERVICE_UNAVAILABLE": {
+      "message": "Le service demande est temporairement indisponible.",
+      "status": 503
+    },
+    "PRICING_NOT_CONFIGURED": {
+      "message": "Aucun tarif de connexion n'est declare. Configurez la grille tarifaire avant de poursuivre.",
+      "status": 409
+    },
+    "VALIDATION_ERROR": {
+      "message": "La requete transmise est invalide.",
+      "status": 400
+    },
+    "CONFLICT": {
+      "message": "L'operation demandee entre en conflit avec l'etat courant.",
+      "status": 409
+    },
+    "NOT_FOUND": {
+      "message": "La ressource demandee est introuvable.",
+      "status": 404
+    },
+    "DATABASE_CONNECTION_ERROR": {
+      "message": "Connexion PostgreSQL impossible.",
+      "status": 503
+    },
+    "DATABASE_QUERY_ERROR": {
+      "message": "Execution d'une requete PostgreSQL impossible.",
+      "status": 500
+    },
+    "DATABASE_TRANSACTION_ERROR": {
+      "message": "Execution d'une transaction PostgreSQL impossible.",
+      "status": 500
+    },
+    "DATABASE_LOCK_ERROR": {
+      "message": "Acces concurrent au client PostgreSQL impossible.",
+      "status": 500
+    },
+    "STARTUP_MIGRATIONS_ERROR": {
+      "message": "Initialisation du schema PostgreSQL impossible au demarrage.",
+      "status": 500
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<section class="auth-page">
+  <header class="auth-page__hero">
+    <p class="auth-page__eyebrow">auth</p>
+    <h1>Authentification</h1>
+    <p>Connectez-vous pour acceder a l'application. Une session valide ouvre directement l'espace comptoir sur la page Sessions.</p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="auth-page__message auth-page__message--error">{{ errorMessage() }}</p>
+  }
+
+  <div class="auth-page__layout">
+    <section class="auth-page__card auth-page__card--form">
+      <h2>Connexion</h2>
+      <form [formGroup]="loginForm" (ngSubmit)="submit()">
+        <label>
+          <span>Utilisateur</span>
+          <input formControlName="username" type="text" />
+        </label>
+
+        <label>
+          <span>Mot de passe</span>
+          <input formControlName="password" type="password" />
+        </label>
+
+        <button type="submit">Se connecter</button>
+      </form>
+    </section>
+
+    <section class="auth-page__card auth-page__card--aside">
+      <h2>Acces protege</h2>
+      @if (loading()) {
+        <p>Chargement...</p>
+      } @else {
+        <dl>
+          <div><dt>Etat</dt><dd>{{ session()?.authenticated ? 'Session reconnue' : 'Connexion requise' }}</dd></div>
+          <div><dt>Page d'entree</dt><dd>Sessions</dd></div>
+          <div><dt>Navigation</dt><dd>Menu lateral reorganise par domaine fonctionnel.</dd></div>
+        </dl>
+      }
+    </section>
+  </div>
+</section>

@@ -1,0 +1,45 @@
+<section class="sales-log-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">ventes</p>
+      <h1>Ventes</h1>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="secondary" (click)="toggleFilters()">Filtres</button>
+      <button type="button" class="secondary" (click)="load()">Rafraichir</button>
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Rechercher par client</span>
+        <input formControlName="term" type="text" />
+      </label>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Ventes du jour</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Type</th>
+          <th>Article</th>
+          <th>Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (sale of visibleSales(); track sale.id) {
+          <tr>
+            <td>{{ sale.customerName }}</td>
+            <td>{{ sale.saleType }}</td>
+            <td>{{ sale.label }}</td>
+            <td>{{ money(sale.amountCents) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</section>

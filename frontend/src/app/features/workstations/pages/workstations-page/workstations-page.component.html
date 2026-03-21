@@ -1,0 +1,137 @@
+<section class="workstations-page">
+  <header class="workstations-page__header">
+    <div>
+      <p class="workstations-page__eyebrow">postes</p>
+      <h1>Gestion des postes</h1>
+      <p>Creation et modification des postes affectables aux sessions.</p>
+    </div>
+  </header>
+
+  <div class="workstations-page__actions">
+    <button type="button" class="workstations-page__secondary" (click)="toggleFilters()">
+      Filtres
+    </button>
+    <button type="button" class="workstations-page__primary" (click)="openCreateModal()">
+      Creer un nouveau poste
+    </button>
+    @if (errorMessage()) {
+      <p class="workstations-page__message workstations-page__message--error">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="workstations-page__message workstations-page__message--success">{{ successMessage() }}</p>
+    }
+  </div>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Nom du poste</span>
+        <input formControlName="term" type="text" (input)="onFiltersChanged()" />
+      </label>
+
+      <label class="filters-grid__compact">
+        <span>Postes par page</span>
+        <input formControlName="pageSize" type="number" min="1" (input)="onFiltersChanged()" />
+      </label>
+    </form>
+  </section>
+
+  <section class="workstations-page__list">
+    @if (loading()) {
+      <p class="workstations-page__empty">Chargement des postes...</p>
+    } @else if (!workstations().length) {
+      <p class="workstations-page__empty">Aucun poste pour ces filtres.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Nom du poste</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (workstation of visibleWorkstations(); track workstation.id) {
+            <tr (click)="openEdition(workstation.id)">
+              <td>{{ workstation.name }}</td>
+              <td>
+                <button type="button" class="workstations-page__inline" (click)="$event.stopPropagation(); openEdition(workstation.id)">
+                  Modifier
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  @if (hasMultiplePages()) {
+    <div class="workstations-page__pager">
+      <button type="button" class="workstations-page__secondary" [disabled]="currentPage() === 1" (click)="previousPage()">
+        Precedent
+      </button>
+      <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
+      <button type="button" class="workstations-page__secondary" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+        Suivant
+      </button>
+    </div>
+  }
+
+  @if (createModalOpen()) {
+    <div class="workstations-page__modal-backdrop" (click)="closeCreateModal()">
+      <section class="workstations-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="workstations-page__panel-header">
+            <div>
+              <p>Creation</p>
+              <h2>Nouveau poste</h2>
+            </div>
+          </header>
+
+          <label class="workstations-page__modal-field">
+            <span>Nom du poste</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <div class="workstations-page__panel-actions workstations-page__panel-actions--modal">
+            <button type="button" class="workstations-page__secondary" (click)="closeCreateModal()">
+              Annuler
+            </button>
+            <button type="submit" class="workstations-page__primary" [disabled]="saving()">
+              {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (editModalOpen()) {
+    <div class="workstations-page__modal-backdrop" (click)="closeEditModal()">
+      <section class="workstations-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="workstations-page__panel-header">
+            <div>
+              <p>Edition</p>
+              <h2>Modifier un poste</h2>
+            </div>
+          </header>
+
+          <label class="workstations-page__modal-field">
+            <span>Nom du poste</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <div class="workstations-page__panel-actions workstations-page__panel-actions--modal">
+            <button type="button" class="workstations-page__secondary" (click)="closeEditModal()">
+              Annuler
+            </button>
+            <button type="submit" class="workstations-page__primary" [disabled]="saving()">
+              {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

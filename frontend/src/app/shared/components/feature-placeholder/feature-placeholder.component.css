@@ -1,0 +1,130 @@
+.feature-panel {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.feature-panel__header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 3rem);
+}
+
+.feature-panel__header p:last-child {
+  max-width: 52rem;
+  color: var(--cm-muted);
+}
+
+.feature-panel__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--cm-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.feature-panel__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.feature-panel__card {
+  border: 1px solid var(--cm-border);
+  border-radius: 1.5rem;
+  background: rgba(10, 15, 26, 0.72);
+  padding: 1.25rem;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.18);
+}
+
+.feature-panel__card--wide {
+  grid-column: 1 / -1;
+}
+
+.feature-panel__card h2 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.feature-panel__card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--cm-muted);
+}
+
+.feature-panel__lead {
+  margin: 0 0 0.6rem;
+  color: var(--cm-text);
+  font-weight: 700;
+}
+
+.feature-panel__metrics {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.feature-panel__metric {
+  border-radius: 1rem;
+  padding: 0.9rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.feature-panel__metric[data-tone='success'] {
+  border-color: rgba(88, 196, 141, 0.35);
+}
+
+.feature-panel__metric[data-tone='warning'] {
+  border-color: rgba(235, 165, 86, 0.35);
+}
+
+.feature-panel__metric span,
+.feature-panel__feature p,
+.feature-panel__feature small {
+  color: var(--cm-muted);
+}
+
+.feature-panel__metric span {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.feature-panel__metric strong {
+  font-size: 1rem;
+}
+
+.feature-panel__feature-list {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.feature-panel__feature {
+  border-radius: 1.1rem;
+  padding: 1rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
+    rgba(6, 11, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.feature-panel__feature span {
+  display: inline-flex;
+  margin-bottom: 0.4rem;
+  color: var(--cm-accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.feature-panel__feature h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.feature-panel__feature p {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+}

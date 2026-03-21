@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Writer"
+  short_description: "Create and normalize local skills"
+  default_prompt: "Use $skill-writer to create or refactor a CyberManager local skill so it matches the project skill template."

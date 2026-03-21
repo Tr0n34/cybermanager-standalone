@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend DDD Guard"
+  short_description: "Review CyberManager backend DDD rules"
+  default_prompt: "Use $backend-ddd-guard to review or update CyberManager Rust and Tauri code against DDD layering rules."

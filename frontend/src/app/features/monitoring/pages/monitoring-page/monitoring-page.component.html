@@ -1,0 +1,187 @@
+<section class="monitoring-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">monitoring</p>
+      <h1>Suivi</h1>
+      <p>Vue operationnelle sur la plage active, avec sessions, achats rattaches et commentaires.</p>
+    </div>
+  </header>
+
+  <div class="page-actions">
+    <button type="button" class="secondary" (click)="toggleFilters()">Filtres</button>
+    <button type="button" class="secondary" (click)="load()">Rafraichir</button>
+    @if (errorMessage()) {
+      <p class="page-message page-message--error">{{ errorMessage() }}</p>
+    }
+  </div>
+
+  <section class="filters-grid is-open" [class.is-collapsed]="!filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Client</span>
+        <input formControlName="term" type="text" (input)="load()" />
+      </label>
+      <label class="filters-grid__compact">
+        <span>Du</span>
+        <input formControlName="startDate" type="date" (change)="load()" />
+      </label>
+      <label class="filters-grid__compact">
+        <span>Au</span>
+        <input formControlName="endDate" type="date" (change)="load()" />
+      </label>
+    </form>
+  </section>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <span>Argent encaisse</span>
+      <strong>{{ money(totalCollected()) }}</strong>
+    </article>
+    <article class="summary-card summary-card--warning">
+      <span>Dette creee</span>
+      <strong>{{ money(totalDebt()) }}</strong>
+    </article>
+  </section>
+
+  <div class="page-layout" [class.page-layout--with-detail]="detail()">
+    <section class="panel monitoring-page__list">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Type</th>
+            <th>Temps</th>
+            <th>Achats</th>
+            <th>Dette</th>
+            <th>Etat</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (customer of customers(); track customer.id) {
+            <tr [class.is-selected]="isSelected(customer.id)" (click)="toggleDetail(customer)">
+              <td>{{ customer.name }}</td>
+              <td>{{ customer.customerType === 'SUBSCRIBER' ? 'Abonne' : 'Client' }}</td>
+              <td>{{ customer.consumedMinutes }} min</td>
+              <td>{{ money(customer.purchasesTotalCents) }}</td>
+              <td>{{ money(customer.debtTotalCents) }}</td>
+              <td>{{ customer.state }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-cell">Aucun client sur cette plage.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    @if (detail()) {
+      <aside class="panel side">
+        <header class="side__header">
+          <h2>Detail client</h2>
+          <div class="side__totals">
+            <span>Encaisse: {{ money(detail()!.totalCollectedCents) }}</span>
+            <span>Dette: {{ money(detail()!.totalDebtCreatedCents) }}</span>
+          </div>
+        </header>
+
+        <div class="session-detail-list">
+          @for (session of activeSessions(); track session.startedAt + session.label) {
+            <article class="session-card">
+              <div class="session-card__header">
+                <div>
+                  <strong>{{ sessionTitle(session) }}</strong>
+                  <p>{{ session.startedAt }}{{ session.stoppedAt ? ' - ' + session.stoppedAt : '' }}</p>
+                </div>
+              </div>
+
+              <div class="session-card__comment">
+                <span>Commentaire</span>
+                <p>{{ session.comment || 'Aucun commentaire.' }}</p>
+              </div>
+
+              <div class="session-card__sales">
+                <h3>Achats sur cette session</h3>
+                @if (session.sales.length) {
+                  <ul class="lines">
+                    @for (sale of session.sales; track sale.createdAt + sale.label) {
+                      <li [class.debt]="sale.debtLinked">
+                        <div>
+                          <strong>{{ sale.label }}</strong>
+                          <small>{{ sale.createdAt }}</small>
+                        </div>
+                        <span>{{ money(sale.priceCents) }}</span>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="empty-state">Aucun achat rattache a cette session.</p>
+                }
+              </div>
+            </article>
+          } @empty {
+            <p class="empty-state">Aucune session sur cette plage pour ce client.</p>
+          }
+
+          @if (finishedSessions().length) {
+            <section class="finished-sessions">
+              <button type="button" class="secondary finished-sessions__toggle" (click)="toggleFinishedSessions()">
+                <span class="finished-sessions__icon">{{ showFinishedSessions() ? '-' : '+' }}</span>
+                Sessions terminees ({{ finishedSessions().length }})
+              </button>
+
+              @if (showFinishedSessions()) {
+                <div class="finished-sessions__list">
+                  @for (session of visibleFinishedSessions(); track session.startedAt + session.label) {
+                    <article class="session-card session-card--finished">
+                      <div class="session-card__header">
+                        <div>
+                          <strong>{{ sessionTitle(session) }}</strong>
+                          <p>{{ session.startedAt }}{{ session.stoppedAt ? ' - ' + session.stoppedAt : '' }}</p>
+                        </div>
+                      </div>
+
+                      <div class="session-card__comment">
+                        <span>Commentaire</span>
+                        <p>{{ session.comment || 'Aucun commentaire.' }}</p>
+                      </div>
+
+                      <div class="session-card__sales">
+                        <h3>Achats sur cette session</h3>
+                        @if (session.sales.length) {
+                          <ul class="lines">
+                            @for (sale of session.sales; track sale.createdAt + sale.label) {
+                              <li [class.debt]="sale.debtLinked">
+                                <div>
+                                  <strong>{{ sale.label }}</strong>
+                                  <small>{{ sale.createdAt }}</small>
+                                </div>
+                                <span>{{ money(sale.priceCents) }}</span>
+                              </li>
+                            }
+                          </ul>
+                        } @else {
+                          <p class="empty-state">Aucun achat rattache a cette session.</p>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+
+                @if (hasMoreFinishedSessions()) {
+                  <button
+                    type="button"
+                    class="secondary finished-sessions__more"
+                    (click)="loadMoreFinishedSessions()"
+                  >
+                    Charger plus
+                  </button>
+                }
+              }
+            </section>
+          }
+        </div>
+      </aside>
+    }
+  </div>
+</section>

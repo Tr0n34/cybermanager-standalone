@@ -1,0 +1,170 @@
+<section class="users-page">
+  <header class="users-page__header">
+    <div>
+      <p class="users-page__eyebrow">users</p>
+      <h1>Gestion des utilisateurs</h1>
+      <p>Administration des employes et administrateurs avec liste compacte et modales CRUD.</p>
+    </div>
+
+    <div class="users-page__actions">
+      <button type="button" class="users-page__secondary" (click)="toggleFilters()">Filtres</button>
+      <button type="button" class="users-page__primary" (click)="openCreateModal()">
+        Creer un nouvel utilisateur
+      </button>
+      @if (errorMessage()) {
+        <p class="users-page__message users-page__message--error">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="users-page__message users-page__message--success">{{ successMessage() }}</p>
+      }
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Recherche</span>
+        <input formControlName="term" type="text" (input)="onFiltersChanged()" />
+      </label>
+
+      <label>
+        <span>Statut</span>
+        <select formControlName="status" (change)="onFiltersChanged()">
+          <option value="">Tous</option>
+          <option value="ACTIVE">Actifs</option>
+          <option value="DISABLED">Desactives</option>
+        </select>
+      </label>
+
+      <label class="filters-grid__compact">
+        <span>Taille page</span>
+        <select formControlName="pageSize" (change)="onFiltersChanged()">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </label>
+    </form>
+  </section>
+
+  <section class="users-page__list">
+    @if (loading()) {
+      <p class="users-page__empty">Chargement des utilisateurs...</p>
+    } @else if (!users().length) {
+      <p class="users-page__empty">Aucun utilisateur pour ces filtres.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of visibleUsers(); track user.id) {
+            <tr [class.is-selected]="selectedUserId() === user.id" (click)="openEdition(user.id)">
+              <td>{{ user.fullName }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <div class="users-page__roles">
+                  @for (role of user.roles; track role) {
+                    <span>{{ roleLabel(role) }}</span>
+                  }
+                </div>
+              </td>
+              <td>
+                <span class="users-page__status" [attr.data-status]="user.status">
+                  {{ user.status === 'ACTIVE' ? 'Actif' : 'Desactive' }}
+                </span>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="users-page__inline"
+                  (click)="$event.stopPropagation(); toggleUserStatus(user)"
+                >
+                  {{ user.status === 'ACTIVE' ? 'Desactiver' : 'Activer' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  @if (hasMultiplePages()) {
+    <div class="users-page__pager">
+      <button type="button" class="users-page__secondary" [disabled]="currentPage() === 1" (click)="previousPage()">
+        Precedent
+      </button>
+      <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
+      <button
+        type="button"
+        class="users-page__secondary"
+        [disabled]="currentPage() === totalPages()"
+        (click)="nextPage()"
+      >
+        Suivant
+      </button>
+    </div>
+  }
+
+  @if (modalMode()) {
+    <div class="users-page__modal-backdrop" (click)="closeModal()">
+      <section class="users-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="users-page__panel-header">
+            <div>
+              <p>{{ modalMode() === 'create' ? 'Creation' : 'Edition' }}</p>
+              <h2>{{ modalMode() === 'create' ? 'Nouvel utilisateur' : 'Modifier un utilisateur' }}</h2>
+            </div>
+          </header>
+
+          <label class="users-page__modal-field">
+            <span>Nom complet</span>
+            <input formControlName="fullName" type="text" />
+          </label>
+
+          <label class="users-page__modal-field">
+            <span>Email</span>
+            <input formControlName="email" type="email" />
+          </label>
+
+          <fieldset class="users-page__modal-fieldset">
+            <legend>Roles applicatifs</legend>
+            <div class="users-page__modal-checkboxes">
+              <label class="users-page__checkbox">
+                <input formControlName="administrator" type="checkbox" />
+                <span>Administrateur</span>
+              </label>
+
+              <label class="users-page__checkbox">
+                <input formControlName="employee" type="checkbox" />
+                <span>Employe</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="users-page__panel-actions users-page__panel-actions--between">
+            @if (modalMode() === 'edit' && editorForm.getRawValue().id) {
+              <button type="button" class="users-page__danger" (click)="deleteSelectedUser()">
+                Supprimer
+              </button>
+            }
+
+            <div class="users-page__panel-actions users-page__panel-actions--modal">
+              <button type="button" class="users-page__secondary" (click)="closeModal()">Annuler</button>
+              <button type="submit" class="users-page__primary" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

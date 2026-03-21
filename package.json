@@ -1,0 +1,20 @@
+{
+  "name": "cybermanager-standalone",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace frontend run start -- --host 127.0.0.1 --port 1420",
+    "build:web": "npm --workspace frontend run build",
+    "test:web": "npm --workspace frontend run test -- --watch=false",
+    "check:backend": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\Invoke-RustTool.ps1 check",
+    "test:backend": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\Invoke-RustTool.ps1 test",
+    "tauri:dev": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\Invoke-Tauri.ps1 dev",
+    "tauri:build": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\Invoke-Tauri.ps1 build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.1"
+  }
+}

@@ -1,0 +1,224 @@
+<section class="products-page">
+  <header class="products-page__header">
+    <div>
+      <p class="products-page__eyebrow">product</p>
+      <h1>Catalogue produits</h1>
+      <p>Gestion compacte du catalogue vendable avec filtres standards, activation et panneau lateral.</p>
+    </div>
+
+    <div class="products-page__actions">
+      <button type="button" class="products-page__secondary" (click)="toggleFilters()">Filtres</button>
+      <button type="button" class="products-page__primary" (click)="openCreateModal()">
+        Creer un nouveau produit
+      </button>
+      @if (errorMessage()) {
+        <p class="products-page__message products-page__message--error">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="products-page__message products-page__message--success">{{ successMessage() }}</p>
+      }
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Recherche</span>
+        <input formControlName="term" type="text" (input)="onFiltersChanged()" />
+      </label>
+
+      <label>
+        <span>Categorie</span>
+        <select formControlName="category" (change)="onFiltersChanged()">
+          <option value="">Toutes</option>
+          <option value="Boissons">Boissons</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Services">Services</option>
+          <option value="Accessoires">Accessoires</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Statut</span>
+        <select formControlName="status" (change)="onFiltersChanged()">
+          <option value="">Tous</option>
+          <option value="ACTIVE">Actifs</option>
+          <option value="DISABLED">Desactives</option>
+        </select>
+      </label>
+
+      <label class="filters-grid__compact">
+        <span>Taille page</span>
+        <select formControlName="pageSize" (change)="currentPage.set(1)">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </label>
+    </form>
+  </section>
+
+  <div class="products-page__workspace">
+    <section class="products-page__list">
+      @if (loading()) {
+        <p class="products-page__empty">Chargement du catalogue...</p>
+      } @else if (!products().length) {
+        <p class="products-page__empty">Aucun produit pour ces filtres.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Categorie</th>
+              <th>Prix</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of visibleProducts(); track product.id) {
+              <tr
+                [class.is-selected]="selectedProductId() === product.id"
+                (click)="openEdition(product.id)"
+              >
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ priceLabel(product.priceCents) }}</td>
+                <td>
+                  <span class="products-page__status" [attr.data-status]="product.status">
+                    {{ product.status === 'ACTIVE' ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="products-page__inline"
+                    (click)="$event.stopPropagation(); toggleProductStatus(product)"
+                  >
+                    {{ product.status === 'ACTIVE' ? 'Desactiver' : 'Activer' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <footer class="products-page__pagination">
+          <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
+          @if (hasMultiplePages()) {
+            <div class="products-page__actions">
+              <button
+                type="button"
+                class="products-page__secondary"
+                [disabled]="currentPage() === 1"
+                (click)="previousPage()"
+              >
+                Precedent
+              </button>
+              <button
+                type="button"
+                class="products-page__secondary"
+                [disabled]="currentPage() === totalPages()"
+                (click)="nextPage()"
+              >
+                Suivant
+              </button>
+            </div>
+          }
+        </footer>
+      }
+    </section>
+  </div>
+
+  @if (createModalOpen()) {
+    <div class="products-page__modal-backdrop" (click)="closeCreateModal()">
+      <section class="products-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="products-page__panel-header">
+            <div>
+              <p>Creation</p>
+              <h2>Nouveau produit</h2>
+            </div>
+          </header>
+
+          <label class="products-page__modal-field">
+            <span>Nom</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <label class="products-page__modal-field">
+            <span>Categorie</span>
+            <select formControlName="category">
+              <option value="Boissons">Boissons</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Services">Services</option>
+              <option value="Accessoires">Accessoires</option>
+            </select>
+          </label>
+
+          <label class="products-page__modal-field">
+            <span>Prix de vente</span>
+            <input formControlName="priceCents" type="number" min="1" step="1" />
+          </label>
+
+          <div class="products-page__panel-actions products-page__panel-actions--modal">
+            <button type="button" class="products-page__secondary" (click)="closeCreateModal()">Annuler</button>
+            <button type="submit" class="products-page__primary" [disabled]="saving()">
+              {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (editModalOpen()) {
+    <div class="products-page__modal-backdrop" (click)="closeEditModal()">
+      <section class="products-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="products-page__panel-header">
+            <div>
+              <p>Edition</p>
+              <h2>Modifier un produit</h2>
+            </div>
+          </header>
+
+          <label class="products-page__modal-field">
+            <span>Nom</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <label class="products-page__modal-field">
+            <span>Categorie</span>
+            <select formControlName="category">
+              <option value="Boissons">Boissons</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Services">Services</option>
+              <option value="Accessoires">Accessoires</option>
+            </select>
+          </label>
+
+          <label class="products-page__modal-field">
+            <span>Prix de vente</span>
+            <input formControlName="priceCents" type="number" min="1" step="1" />
+          </label>
+
+          <div class="products-page__panel-actions products-page__panel-actions--modal products-page__panel-actions--between">
+            @if (editorForm.getRawValue().id) {
+              <button type="button" class="products-page__danger" (click)="deleteSelectedProduct()">
+                Supprimer
+              </button>
+            }
+
+            <div class="products-page__actions products-page__actions--modal">
+              <button type="button" class="products-page__secondary" (click)="closeEditModal()">Annuler</button>
+              <button type="submit" class="products-page__primary" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

@@ -1,0 +1,106 @@
+.sales-log-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.page-header,
+.page-actions,
+.filters-grid__form {
+  display: flex;
+}
+
+.page-header {
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--cm-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.page-actions {
+  gap: 0.75rem;
+}
+
+.filters-grid {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition:
+    max-height 180ms ease,
+    opacity 140ms ease;
+}
+
+.filters-grid.is-open {
+  max-height: 10rem;
+  opacity: 1;
+}
+
+.filters-grid__form label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 14rem;
+}
+
+.panel {
+  border: 1px solid var(--cm-border);
+  border-radius: 1.5rem;
+  background: rgba(8, 13, 24, 0.84);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.16);
+  padding: 1rem;
+}
+
+input {
+  border: 1px solid var(--cm-border);
+  border-radius: 0.9rem;
+  background: rgba(12, 18, 30, 0.72);
+  color: var(--cm-text);
+  padding: 0.72rem 0.9rem;
+}
+
+button {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.75rem 1.15rem;
+  cursor: pointer;
+  font: inherit;
+  background: #d7ff70;
+  color: #15210f;
+}
+
+button.secondary {
+  background: transparent;
+  border-color: var(--cm-border);
+  color: var(--cm-text);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+}
+
+tbody tr:hover {
+  background: rgba(215, 255, 112, 0.06);
+}
+
+@media (max-width: 960px) {
+  .page-header,
+  .page-actions,
+  .filters-grid__form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

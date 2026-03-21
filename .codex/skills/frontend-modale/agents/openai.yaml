@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Modale"
+  short_description: "Standardize frontend creation modals"
+  default_prompt: "Use $frontend-modale to align CyberManager frontend creation and add flows around reusable modal patterns and CRUD behavior."

@@ -1,0 +1,41 @@
+<section class="company-page">
+  <header>
+    <p class="company-page__eyebrow">company</p>
+    <h1>Societe</h1>
+    <p>Profil administratif unique reutilise par les factures et le cycle PDF.</p>
+  </header>
+
+  @if (successMessage()) {
+    <p class="company-page__message">{{ successMessage() }}</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="company-page__message company-page__message--error">{{ errorMessage() }}</p>
+  }
+
+  <section class="company-page__card">
+    @if (loading()) {
+      <p>Chargement du profil...</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label><span>Raison sociale</span><input formControlName="legalName" type="text" /></label>
+        <label>
+          <span>SIRET</span>
+          <input formControlName="registrationNumber" type="text" />
+        </label>
+        <label class="company-page__optional">
+          <span>NIU / identifiant complementaire</span>
+          <input formControlName="taxIdentifier" type="text" />
+        </label>
+        <p class="company-page__hint">
+          Le SIRET reste le champ principal en France. Les identifiants complementaires restent
+          disponibles si votre contexte l'exige.
+        </p>
+        <label><span>Adresse</span><input formControlName="address" type="text" /></label>
+        <label><span>Telephone</span><input formControlName="phone" type="text" /></label>
+        <label><span>Email</span><input formControlName="email" type="email" /></label>
+        <button type="submit">Enregistrer</button>
+      </form>
+    }
+  </section>
+</section>

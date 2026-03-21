@@ -1,0 +1,62 @@
+:root {
+  color-scheme: dark;
+  --cm-bg: #0b1220;
+  --cm-panel: #101a2a;
+  --cm-border: rgba(255, 255, 255, 0.09);
+  --cm-text: #edf3fb;
+  --cm-muted: #9cafc6;
+  --cm-accent: #e09544;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--cm-bg);
+  color: var(--cm-text);
+  font-family: Bahnschrift, "Segoe UI Variable Display", "Trebuchet MS", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.sessions-page .sessions-table__customer{min-width:18rem}
+.sessions-page .session-customer{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.sessions-page .session-customer__identity{min-width:0}
+.sessions-page .session-customer__heading{display:flex;align-items:center;gap:.38rem;min-width:0}
+.sessions-page .session-customer__delete{width:1.08rem;min-width:1.08rem;height:1.08rem;padding:0;display:inline-grid;place-items:center;border-radius:999px;border:1px solid rgba(210,88,104,.34);background:rgba(210,88,104,.1);color:#ffc9d0;line-height:1;font-weight:700}
+.sessions-page .session-customer__sales{display:inline-flex;align-items:center;gap:.35rem;flex-shrink:0}
+.sessions-page .action-button--icon{justify-content:center}
+.sessions-page .action-button--sale{border-color:rgba(255,255,255,.12)!important;background:rgba(255,255,255,.04)!important;color:var(--cm-text)!important}
+.sessions-page .action-button--subscription{border-color:rgba(255,255,255,.12)!important;background:rgba(255,255,255,.04)!important;color:var(--cm-text)!important}
+.sessions-page .action-button--product{border-color:rgba(255,255,255,.12)!important;background:rgba(255,255,255,.04)!important;color:var(--cm-text)!important}
+.sessions-page .sale-icon{display:inline-block;position:relative;filter:drop-shadow(0 0 .18rem rgba(0,0,0,.18))}
+.sessions-page .sale-icon--subscription{color:#88d3ff}
+.sessions-page .sale-icon--product{color:#d7ff70}
+.sessions-page .sale-icon--subscription{width:1rem;height:.72rem;border:.11rem solid currentColor;border-radius:.18rem;background:linear-gradient(to bottom,transparent 0 34%,currentColor 34% 40%,transparent 40% 100%)}
+.sessions-page .sale-icon--subscription::before{content:'';position:absolute;top:.12rem;left:.13rem;width:.18rem;height:.18rem;border-radius:999px;background:currentColor;box-shadow:.28rem 0 0 currentColor}
+.sessions-page .sale-icon--subscription::after{content:'';position:absolute;top:-.12rem;right:.1rem;width:.28rem;height:.22rem;border:.11rem solid currentColor;border-bottom:0;border-radius:.16rem .16rem 0 0}
+.sessions-page .sale-icon--product{width:.98rem;height:.74rem;border:.11rem solid currentColor;border-radius:.12rem .12rem .18rem .18rem}
+.sessions-page .sale-icon--product::before{content:'';position:absolute;top:-.2rem;left:.22rem;width:.42rem;height:.22rem;border:.11rem solid currentColor;border-bottom:0;border-radius:.2rem .2rem 0 0}
+.sessions-page .sale-icon--product::after{content:'';position:absolute;top:.24rem;left:.18rem;width:.4rem;height:.11rem;background:currentColor;box-shadow:0 .2rem 0 currentColor}
+.sessions-page .session-form__field{position:relative}
+.sessions-page .session-form__suggestions{position:absolute;top:calc(100% + .35rem);left:0;right:0;z-index:4;display:grid;gap:.35rem;padding:.45rem;border:1px solid rgba(255,255,255,.08);border-radius:1rem;background:rgba(8,13,24,.98);box-shadow:0 1rem 2rem rgba(0,0,0,.26)}
+.sessions-page .session-form__suggestion{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.55rem .7rem;border-radius:.85rem;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);color:var(--cm-text)}
+.sessions-page .session-form__suggestion small{color:var(--cm-muted)}
+.sessions-page .detail-comment__field{position:relative;display:block}
+.sessions-page .detail-comment{padding-top:.32rem}
+.sessions-page .detail-comment__title{position:absolute;top:-.52rem;left:.78rem;padding:0 .42rem;background:rgba(18,28,44,.98);color:var(--cm-muted);font-size:.72rem}
+.sessions-page .detail-comment textarea{min-height:10.4rem;width:100%;resize:vertical;border:1px solid rgba(255,255,255,.14);border-radius:1rem;background:rgba(11,17,29,.72);color:var(--cm-text);padding:1rem .85rem .8rem;outline:none;box-shadow:none}
+.sessions-page .detail-comment textarea:focus{border-color:rgba(215,255,112,.28);box-shadow:0 0 0 .08rem rgba(215,255,112,.08)}

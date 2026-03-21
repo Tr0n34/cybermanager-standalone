@@ -1,0 +1,90 @@
+<section class="sales-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">tarifs</p>
+      <h1>Tarifs de connexion</h1>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="secondary" (click)="load()">Rafraichir</button>
+      <button type="button" (click)="openCreateModal()">Ajouter une ligne</button>
+      <button type="button" (click)="savePricing()">Enregistrer</button>
+      <div class="page-actions__feedback">
+        @if (errorMessage()) {
+          <p class="info info--error">{{ errorMessage() }}</p>
+        } @else if (message()) {
+          <p class="info">{{ message() }}</p>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <section class="panel side">
+      <h2>Grille active</h2>
+      <ul class="lines">
+        @for (rule of pricing(); track rule.id) {
+          <li>{{ rule.durationMinutes }} min - {{ money(rule.priceCents) }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel panel--pricing-editor">
+      <header class="editor-header">
+        <h2>Grille Tarifaire</h2>
+      </header>
+
+      <ul class="rule-list">
+        @for (rule of draftRules(); track rule.id) {
+          <li class="rule-row">
+            <label>
+              <span>Duree</span>
+              <input
+                type="number"
+                [value]="rule.durationMinutes"
+                min="1"
+                (input)="updateDuration(rule.id, +$any($event.target).value)"
+              />
+            </label>
+            <label>
+              <span>Prix</span>
+              <input
+                type="number"
+                [value]="rule.priceCents"
+                min="1"
+                (input)="updatePrice(rule.id, +$any($event.target).value)"
+              />
+            </label>
+            <button type="button" class="secondary rule-row__remove" (click)="removeRule(rule.id)">Supprimer</button>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  @if (createModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCreateModal()">
+      <section class="modal-card" (click)="$event.stopPropagation()">
+        <form [formGroup]="createRuleForm" class="rule-form" (ngSubmit)="addRule()">
+          <header class="editor-header editor-header--modal">
+            <h2>Ajouter une ligne</h2>
+            <button type="button" class="secondary" (click)="closeCreateModal()">Annuler</button>
+          </header>
+
+          <label class="sales-page__modal-field">
+            <span>Duree</span>
+            <input formControlName="durationMinutes" type="number" min="1" />
+          </label>
+          <label class="sales-page__modal-field">
+            <span>Prix</span>
+            <input formControlName="priceCents" type="number" min="1" />
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="secondary" (click)="closeCreateModal()">Annuler</button>
+            <button type="submit">Ajouter</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

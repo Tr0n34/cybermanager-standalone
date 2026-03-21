@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Filtre"
+  short_description: "Standardize reactive frontend filters"
+  default_prompt: "Use $frontend-filtre to align CyberManager frontend filters, left-aligned action bars, and automatic list filtering behavior."

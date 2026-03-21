@@ -1,0 +1,11 @@
+.company-page { display:grid; gap:1.25rem; }
+.company-page__eyebrow { margin:0 0 .35rem; color:var(--cm-accent); font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+.company-page__card { width:min(100%,42rem); border:1px solid var(--cm-border); border-radius:1.35rem; background:rgba(8,13,24,.84); padding:.85rem 1rem; }
+.company-page form { display:grid; gap:.9rem; max-width:36rem; }
+.company-page label { display:grid; gap:.35rem; }
+.company-page input { border:1px solid var(--cm-border); border-radius:.9rem; background:rgba(12,18,30,.72); color:var(--cm-text); padding:.72rem .9rem; }
+.company-page button { width:max-content; border:1px solid transparent; border-radius:999px; padding:.75rem 1.15rem; cursor:pointer; background:#d7ff70; color:#15210f; }
+.company-page__message { margin:0; padding:.8rem 1rem; border-radius:1rem; background:rgba(88,196,141,.16); color:#d8ffe9; }
+.company-page__message--error { background:rgba(198,88,88,.18); color:#ffdada; }
+.company-page__hint { margin:-.15rem 0 .15rem; color:var(--cm-muted); font-size:.85rem; line-height:1.35; max-width:36rem; }
+.company-page__optional span { color:var(--cm-muted); }

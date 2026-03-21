@@ -1,0 +1,83 @@
+<section class="feature-panel">
+  <header class="feature-panel__header">
+    <p class="feature-panel__eyebrow">{{ contextKey() }}</p>
+    <h1>{{ title() }}</h1>
+    <p>{{ summary() }}</p>
+  </header>
+
+  @if (loading()) {
+    <article class="feature-panel__card">
+      <h2>Chargement</h2>
+      <p>Recuperation du catalogue Tauri et des indicateurs du workspace.</p>
+    </article>
+  } @else {
+  <div class="feature-panel__grid">
+    <article class="feature-panel__card">
+      <h2>Documentation source</h2>
+      <ul>
+        @for (entry of documentations(); track entry) {
+          <li>{{ entry }}</li>
+        }
+      </ul>
+    </article>
+
+    <article class="feature-panel__card">
+      <h2>Flux a couvrir</h2>
+      <ul>
+        @for (item of workflows(); track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </article>
+
+    @if (workspace(); as area) {
+      <article class="feature-panel__card">
+        <h2>Maturite</h2>
+        <p class="feature-panel__lead">{{ area.maturity }}</p>
+        <p>{{ area.primaryAction }}</p>
+
+        <div class="feature-panel__metrics">
+          @for (metric of area.metrics; track metric.label) {
+            <div class="feature-panel__metric" [attr.data-tone]="metric.tone">
+              <span>{{ metric.label }}</span>
+              <strong>{{ metric.value }}</strong>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="feature-panel__card">
+        <h2>Points de vigilance</h2>
+        <ul>
+          @for (item of area.operationalChecks; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </article>
+
+      <article class="feature-panel__card feature-panel__card--wide">
+        <h2>Axes de livraison</h2>
+        <ul>
+          @for (highlight of area.highlights; track highlight) {
+            <li>{{ highlight }}</li>
+          }
+        </ul>
+      </article>
+    }
+
+    <article class="feature-panel__card feature-panel__card--wide">
+      <h2>Features reliees</h2>
+      <div class="feature-panel__feature-list">
+        @for (feature of relatedFeatures(); track trackFeature($index, feature)) {
+          <article class="feature-panel__feature">
+            <span>{{ feature.code }}</span>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.documentPath }}</p>
+            <small>{{ feature.status }}</small>
+          </article>
+        }
+      </div>
+    </article>
+  </div>
+  }
+</section>

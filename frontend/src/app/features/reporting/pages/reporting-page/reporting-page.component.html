@@ -1,0 +1,57 @@
+<section class="reporting-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">reporting</p>
+      <h1>Historique</h1>
+      <p>Consultation par jour ou periode avec detail client dans la colonne de droite.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="secondary" (click)="toggleFilters()">Filtres</button>
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label><span>Date de debut</span><input formControlName="startDate" type="date" (change)="load()" /></label>
+      <label><span>Date de fin</span><input formControlName="endDate" type="date" (change)="load()" /></label>
+      <label><span>Recherche</span><input formControlName="term" type="text" (input)="load()" /></label>
+    </form>
+  </section>
+
+  <p class="info">Argent encaisse: {{ money(totalCollected()) }}</p>
+  @if (errorMessage()) {
+    <p class="info info--error">{{ errorMessage() }}</p>
+  }
+
+  <div class="page-layout">
+    <section class="panel">
+      <table>
+        <thead><tr><th>Client</th><th>Type</th><th>Temps</th><th>Montant</th><th>Dette</th><th>Etat</th></tr></thead>
+        <tbody>
+          @for (customer of customers(); track customer.id) {
+            <tr (click)="openDetail(customer.id)">
+              <td>{{ customer.name }}</td>
+              <td>{{ customer.customerType }}</td>
+              <td>{{ customer.totalMinutes }} min</td>
+              <td>{{ money(customer.salesTotalCents) }}</td>
+              <td>{{ money(customer.debtTotalCents) }}</td>
+              <td>{{ customer.state }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+    <aside class="panel side">
+      <h2>Detail</h2>
+      @if (detail()) {
+        <ul class="lines">
+          @for (sale of detail()!.sales; track sale.createdAt + sale.label) {
+            <li>{{ sale.label }} - {{ money(sale.priceCents) }}</li>
+          }
+        </ul>
+      } @else {
+        <p>Selectionner un client.</p>
+      }
+    </aside>
+  </div>
+</section>

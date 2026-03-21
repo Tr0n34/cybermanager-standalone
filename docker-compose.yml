@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cybermanager-postgres
+    environment:
+      POSTGRES_DB: cybermanager
+      POSTGRES_USER: cybermanager
+      POSTGRES_PASSWORD: cybermanager
+    ports:
+      - "5432:5432"
+    volumes:
+      - cybermanager-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cybermanager -d cybermanager"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  cybermanager-postgres-data:

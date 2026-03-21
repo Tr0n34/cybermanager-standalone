@@ -1,0 +1,208 @@
+<section class="subscriptions-page">
+  <header class="subscriptions-page__header">
+    <div>
+      <p class="subscriptions-page__eyebrow">subscription</p>
+      <h1>Offres d'abonnement</h1>
+      <p>Catalogue des offres avec duree incluse en minutes, statut et rappel explicite du cumul.</p>
+    </div>
+
+    <div class="subscriptions-page__actions">
+      <button type="button" class="subscriptions-page__secondary" (click)="toggleFilters()">
+        Filtres
+      </button>
+      <button type="button" class="subscriptions-page__primary" (click)="openCreateModal()">
+        Creer une nouvelle offre
+      </button>
+      @if (errorMessage()) {
+        <p class="subscriptions-page__message subscriptions-page__message--error">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="subscriptions-page__message subscriptions-page__message--success">{{ successMessage() }}</p>
+      }
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Recherche</span>
+        <input formControlName="term" type="text" (input)="onFiltersChanged()" />
+      </label>
+
+      <label>
+        <span>Statut</span>
+        <select formControlName="status" (change)="onFiltersChanged()">
+          <option value="">Tous</option>
+          <option value="ACTIVE">Actives</option>
+          <option value="DISABLED">Inactives</option>
+        </select>
+      </label>
+
+      <label class="filters-grid__compact">
+        <span>Taille page</span>
+        <select formControlName="pageSize" (change)="currentPage.set(1)">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </label>
+    </form>
+  </section>
+
+  <p class="subscriptions-page__hint">Les abonnements achetes par un meme client sont cumulables.</p>
+
+  <div class="subscriptions-page__workspace">
+    <section class="subscriptions-page__list">
+      @if (loading()) {
+        <p class="subscriptions-page__empty">Chargement des offres...</p>
+      } @else if (!offers().length) {
+        <p class="subscriptions-page__empty">Aucune offre pour ces filtres.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Libelle</th>
+              <th>Prix</th>
+              <th>Duree incluse</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (offer of visibleOffers(); track offer.id) {
+              <tr [class.is-selected]="selectedOfferId() === offer.id" (click)="openEdition(offer.id)">
+                <td>{{ offer.name }}</td>
+                <td>{{ moneyLabel(offer.priceCents) }}</td>
+                <td>{{ durationLabel(offer.includedMinutes) }}</td>
+                <td>
+                  <span class="subscriptions-page__status" [attr.data-status]="offer.status">
+                    {{ offer.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="subscriptions-page__inline"
+                    (click)="$event.stopPropagation(); toggleOfferStatus(offer)"
+                  >
+                    {{ offer.status === 'ACTIVE' ? 'Desactiver' : 'Activer' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <footer class="subscriptions-page__pagination">
+          <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
+          @if (hasMultiplePages()) {
+            <div class="subscriptions-page__actions">
+              <button
+                type="button"
+                class="subscriptions-page__secondary"
+                [disabled]="currentPage() === 1"
+                (click)="previousPage()"
+              >
+                Precedent
+              </button>
+              <button
+                type="button"
+                class="subscriptions-page__secondary"
+                [disabled]="currentPage() === totalPages()"
+                (click)="nextPage()"
+              >
+                Suivant
+              </button>
+            </div>
+          }
+        </footer>
+      }
+    </section>
+  </div>
+
+  @if (createModalOpen()) {
+    <div class="subscriptions-page__modal-backdrop" (click)="closeCreateModal()">
+      <section class="subscriptions-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="subscriptions-page__panel-header">
+            <div>
+              <p>Creation</p>
+              <h2>Nouvelle offre</h2>
+            </div>
+          </header>
+
+          <label class="subscriptions-page__modal-field">
+            <span>Libelle</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <label class="subscriptions-page__modal-field">
+            <span>Prix</span>
+            <input formControlName="priceCents" type="number" min="1" step="1" />
+          </label>
+
+          <label class="subscriptions-page__modal-field">
+            <span>Duree incluse en minutes</span>
+            <input formControlName="includedMinutes" type="number" min="1" step="1" />
+          </label>
+
+          <div class="subscriptions-page__panel-actions subscriptions-page__panel-actions--modal">
+            <button type="button" class="subscriptions-page__secondary" (click)="closeCreateModal()">
+              Annuler
+            </button>
+            <button type="submit" class="subscriptions-page__primary" [disabled]="saving()">
+              {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (editModalOpen()) {
+    <div class="subscriptions-page__modal-backdrop" (click)="closeEditModal()">
+      <section class="subscriptions-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="subscriptions-page__panel-header">
+            <div>
+              <p>Edition</p>
+              <h2>Modifier une offre</h2>
+            </div>
+          </header>
+
+          <label class="subscriptions-page__modal-field">
+            <span>Libelle</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <label class="subscriptions-page__modal-field">
+            <span>Prix</span>
+            <input formControlName="priceCents" type="number" min="1" step="1" />
+          </label>
+
+          <label class="subscriptions-page__modal-field">
+            <span>Duree incluse en minutes</span>
+            <input formControlName="includedMinutes" type="number" min="1" step="1" />
+          </label>
+
+          <div class="subscriptions-page__panel-actions subscriptions-page__panel-actions--modal subscriptions-page__panel-actions--between">
+            @if (editorForm.getRawValue().id) {
+              <button type="button" class="subscriptions-page__danger" (click)="deleteSelectedOffer()">
+                Supprimer
+              </button>
+            }
+
+            <div class="subscriptions-page__actions subscriptions-page__actions--modal">
+              <button type="button" class="subscriptions-page__secondary" (click)="closeEditModal()">
+                Annuler
+              </button>
+              <button type="submit" class="subscriptions-page__primary" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

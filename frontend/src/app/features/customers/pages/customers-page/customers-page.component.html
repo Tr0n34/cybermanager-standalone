@@ -1,0 +1,324 @@
+<section class="customers-page">
+  <header class="customers-page__header">
+    <div>
+      <p class="customers-page__eyebrow">customer</p>
+      <h1>Clients et abonnes</h1>
+      <p>Recherche ciblee, creation directe et fiche commerciale compacte avec achats et dettes.</p>
+    </div>
+
+    <div class="customers-page__actions">
+      <button type="button" class="customers-page__secondary" (click)="toggleFilters()">Filtres</button>
+      <button type="button" class="customers-page__primary" (click)="openCreateModal()">
+        Nouveau client
+      </button>
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Recherche client</span>
+        <input
+          formControlName="term"
+          type="text"
+          placeholder="Nom client ou abonne"
+          (input)="onFiltersChanged()"
+        />
+      </label>
+
+      <label>
+        <span>Type</span>
+        <select formControlName="customerType" (change)="onFiltersChanged()">
+          <option value="">Tous</option>
+          <option value="WALK_IN">Clients</option>
+          <option value="SUBSCRIBER">Abonnes</option>
+        </select>
+      </label>
+
+      <label class="filters-grid__compact">
+        <span>Taille page</span>
+        <select formControlName="pageSize" (change)="currentPage.set(1)">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </label>
+    </form>
+  </section>
+
+  @if (errorMessage()) {
+    <p class="customers-page__message customers-page__message--error">{{ errorMessage() }}</p>
+  }
+
+  @if (successMessage()) {
+    <p class="customers-page__message customers-page__message--success">{{ successMessage() }}</p>
+  }
+
+  <div class="customers-page__workspace">
+    <section class="customers-page__list">
+      @if (loading()) {
+        <p class="customers-page__empty">Chargement des clients...</p>
+      } @else if (!customers().length) {
+        <p class="customers-page__empty">Aucun client pour ces filtres.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Type</th>
+              <th>Credit</th>
+              <th>Dette ouverte</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (customer of visibleCustomers(); track customer.id) {
+              <tr
+                [class.is-selected]="selectedCustomerId() === customer.id"
+                (click)="openEdition(customer.id)"
+              >
+                <td>{{ customer.fullName }}</td>
+                <td>
+                  <span class="customers-page__type" [attr.data-type]="customer.customerType">
+                    {{ customerTypeLabel(customer.customerType) }}
+                  </span>
+                </td>
+                <td>{{ customer.remainingMinutes ? customer.remainingMinutes + ' min' : '-' }}</td>
+                <td [class.customers-page__debt-cell]="customer.openDebtCents > 0">
+                  {{ customer.openDebtCents ? moneyLabel(customer.openDebtCents) : moneyLabel(0) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (hasMultiplePages()) {
+          <footer class="customers-page__pagination">
+            <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
+            <div class="customers-page__actions">
+              <button
+                type="button"
+                class="customers-page__secondary"
+                [disabled]="currentPage() === 1"
+                (click)="previousPage()"
+              >
+                Precedent
+              </button>
+              <button
+                type="button"
+                class="customers-page__secondary"
+                [disabled]="currentPage() === totalPages()"
+                (click)="nextPage()"
+              >
+                Suivant
+              </button>
+            </div>
+          </footer>
+        }
+      }
+    </section>
+
+    @if (panelOpen() && selectedCustomerDetails()) {
+      <aside class="customers-page__panel is-open">
+      <form [formGroup]="editorForm" (ngSubmit)="submit()">
+        <header class="customers-page__panel-header">
+          <div>
+            <p>Detail</p>
+            <h2>Fiche client</h2>
+          </div>
+          <button type="button" class="customers-page__secondary" (click)="closePanel()">Fermer</button>
+        </header>
+
+        <label>
+          <span>Nom du client</span>
+          <input formControlName="fullName" type="text" />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input formControlName="email" type="email" placeholder="client@exemple.com" />
+        </label>
+
+        <label>
+          <span>Telephone</span>
+          <input formControlName="phone" type="text" placeholder="+33 6 00 00 00 00" />
+        </label>
+
+        <label>
+          <span>Type</span>
+          <select formControlName="customerType" (change)="onCustomerTypeChanged()">
+            <option value="WALK_IN">Client</option>
+            <option value="SUBSCRIBER">Abonne</option>
+          </select>
+        </label>
+
+        <div class="customers-page__panel-actions">
+          <button type="submit" class="customers-page__primary" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+
+      @if (selectedCustomerDetails(); as customer) {
+        <section class="customers-page__details">
+          <header class="customers-page__details-hero">
+            <div>
+              <p class="customers-page__details-kicker">Fiche complete</p>
+              <h3>{{ customer.fullName }}</h3>
+            </div>
+            <div class="customers-page__details-badges">
+              <span class="customers-page__type" [attr.data-type]="customer.customerType">
+                {{ customerTypeLabel(customer.customerType) }}
+              </span>
+              <span class="customers-page__status" [attr.data-status]="customer.status">
+                {{ customerStatusLabel(customer.status) }}
+              </span>
+            </div>
+          </header>
+
+          <section class="customers-page__summary-grid">
+            <article class="customers-page__summary-card">
+              <span>Credit restant</span>
+              <strong>{{ remainingMinutesLabel(customer.remainingMinutes) }}</strong>
+            </article>
+            <article class="customers-page__summary-card">
+              <span>Dette ouverte</span>
+              <strong>{{ customer.openDebtCents ? moneyLabel(customer.openDebtCents) : moneyLabel(0) }}</strong>
+            </article>
+            <article class="customers-page__summary-card">
+              <span>Achats recents</span>
+              <strong>{{ customer.purchaseHistory.length }}</strong>
+            </article>
+          </section>
+
+          <section class="customers-page__details-section customers-page__details-section--compact">
+            <h4>Contact</h4>
+            <dl class="customers-page__contact-list">
+              <div>
+                <dt>Email</dt>
+                <dd>{{ contactLabel(customer.email, 'Aucun email') }}</dd>
+              </div>
+              <div>
+                <dt>Telephone</dt>
+                <dd>{{ contactLabel(customer.phone, 'Aucun telephone') }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="customers-page__details-section">
+            <h4>Achats recents</h4>
+            @if (!customer.purchaseHistory.length) {
+              <p class="customers-page__empty">Aucun achat enregistre.</p>
+            } @else {
+              <ul class="customers-page__history">
+                @for (purchase of customer.purchaseHistory; track purchase.occurredAt + purchase.label) {
+                  <li>
+                    <span>{{ purchase.label }}</span>
+                    <strong>{{ moneyLabel(purchase.amountCents) }}</strong>
+                    <small>{{ purchase.occurredAt }}</small>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="customers-page__details-section">
+            <h4>Dettes ouvertes</h4>
+            @if (!customer.openDebts.length) {
+              <p class="customers-page__empty">Aucune dette ouverte.</p>
+            } @else {
+              <ul class="customers-page__history customers-page__history--debt">
+                @for (debt of customer.openDebts; track debt.occurredAt + debt.label) {
+                  <li>
+                    <span>{{ debt.label }}</span>
+                    <strong>{{ moneyLabel(debt.amountCents) }}</strong>
+                    <small>{{ debt.occurredAt }}</small>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="customers-page__details-section">
+            <h4>Commentaires de sessions</h4>
+            @if (!customer.sessionComments.length) {
+              <p class="customers-page__empty">Aucun commentaire de session.</p>
+            } @else {
+              <ul class="customers-page__history customers-page__history--comments">
+                @for (sessionComment of customer.sessionComments; track sessionComment.occurredAt + sessionComment.comment) {
+                  <li>
+                    <span>Session du {{ sessionComment.occurredAt }}</span>
+                    <p>{{ sessionComment.comment }}</p>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </section>
+      }
+      </aside>
+    }
+  </div>
+
+  @if (createModalOpen()) {
+    <div class="customers-page__modal-backdrop" (click)="closeCreateModal()">
+      <section class="customers-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="customers-page__panel-header">
+            <div>
+              <p>Creation</p>
+              <h2>Nouveau client</h2>
+            </div>
+            <button type="button" class="customers-page__secondary" (click)="closeCreateModal()">
+              Annuler
+            </button>
+          </header>
+
+          <label class="customers-page__modal-field">
+            <span>Nom du client</span>
+            <input formControlName="fullName" type="text" />
+          </label>
+
+          <label class="customers-page__modal-field">
+            <span>Email</span>
+            <input formControlName="email" type="email" placeholder="client@exemple.com" />
+          </label>
+
+          <label class="customers-page__modal-field">
+            <span>Telephone</span>
+            <input formControlName="phone" type="text" placeholder="+33 6 00 00 00 00" />
+          </label>
+
+          <label class="customers-page__modal-field">
+            <span>Type</span>
+            <select formControlName="customerType" (change)="onCustomerTypeChanged()">
+              <option value="WALK_IN">Client</option>
+              <option value="SUBSCRIBER">Abonne</option>
+            </select>
+          </label>
+
+          @if (selectedOfferRequired()) {
+            <label class="customers-page__modal-field">
+              <span>Offre initiale</span>
+              <select formControlName="subscriptionOfferId">
+                <option value="">Selectionner une offre</option>
+                @for (offer of offers(); track offer.id) {
+                  <option [value]="offer.id">{{ offer.name }} - {{ moneyLabel(offer.priceCents) }}</option>
+                }
+              </select>
+            </label>
+          }
+
+          <div class="customers-page__panel-actions customers-page__panel-actions--modal">
+            <button type="button" class="customers-page__secondary" (click)="closeCreateModal()">
+              Annuler
+            </button>
+            <button type="submit" class="customers-page__primary" [disabled]="saving()">
+              {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>
+

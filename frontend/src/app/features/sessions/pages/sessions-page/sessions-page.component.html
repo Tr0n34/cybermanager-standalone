@@ -1,0 +1,344 @@
+<section class="sessions-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">session</p>
+      <h1>Sessions</h1>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="secondary" (click)="toggleFilters()">Filtres</button>
+      <button type="button" class="secondary" (click)="load()">Rafraichir</button>
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label>
+        <span>Recherche</span>
+        <input formControlName="term" type="text" (input)="load()" />
+      </label>
+      <label class="filters-grid__compact">
+        <span>Type client</span>
+        <select formControlName="customerType" (change)="load()">
+          <option value="">Tous</option>
+          <option value="WALK_IN">Passage</option>
+          <option value="SUBSCRIBER">Abonne</option>
+        </select>
+      </label>
+      <label class="filters-grid__compact">
+        <span>Etat</span>
+        <select formControlName="status" (change)="load()">
+          <option value="">Tous</option>
+          <option value="RUNNING">En cours</option>
+          <option value="PAUSED">En pause</option>
+          <option value="STOPPED">Arretee</option>
+          <option value="PAID">Reglee</option>
+        </select>
+      </label>
+    </form>
+  </section>
+
+  <div class="page-layout">
+    <aside class="panel sessions-page__sidebar">
+      <h2>Demarrer une session</h2>
+      <form [formGroup]="startForm" class="session-form" (ngSubmit)="start()">
+        <label class="session-form__field">
+          <span>Client</span>
+          <input
+            formControlName="customerName"
+            type="text"
+            (input)="searchStartCustomers()"
+            (focus)="searchStartCustomers()"
+            (click)="searchStartCustomers()"
+            (blur)="hideStartCustomerSuggestions()"
+          />
+          @if (startSuggestionsOpen() && startCustomerSuggestions().length) {
+            <div class="session-form__suggestions">
+              @for (customer of startCustomerSuggestions(); track customer.key) {
+                <button
+                  type="button"
+                  class="session-form__suggestion"
+                  (mousedown)="selectStartCustomer(customer)"
+                >
+                  <span>{{ customer.customerName }}</span>
+                  <small>{{ customer.remainingMinutes }} min</small>
+                </button>
+              }
+            </div>
+          }
+        </label>
+        <button type="submit">Demarrer la session</button>
+      </form>
+    </aside>
+
+    <section class="panel sessions-page__workspace">
+      <header class="workspace-header">
+        <h2>Sessions en cours</h2>
+        @if (message()) {
+          <p class="workspace-message">{{ message() }}</p>
+        }
+      </header>
+
+      <table class="sessions-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Etat</th>
+            <th>Compteur</th>
+            <th>Credit</th>
+            <th>A payer</th>
+            <th>Poste</th>
+            <th class="sessions-table__actions-head">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (session of filteredCurrentSessions(); track session.id) {
+            <tr [class.is-selected]="isDetailOpen(session.id)" (click)="toggleDetail(session)">
+              <td class="sessions-table__customer">
+                <div class="session-customer">
+                  <div class="session-customer__identity">
+                    <div class="session-customer__heading">
+                      <button type="button" class="link-button" (click)="$event.stopPropagation(); toggleDetail(session)">
+                        {{ session.customerName }}
+                      </button>
+                      <button
+                        type="button"
+                        class="session-customer__delete"
+                        title="Supprimer completement la session"
+                        (click)="$event.stopPropagation(); deleteSession(session)"
+                      >
+                        -
+                      </button>
+                    </div>
+                    <div class="session-customer__meta">
+                      <small>{{ session.customerType === 'SUBSCRIBER' ? 'Abonne' : 'Client journalier' }}</small>
+                      @if (session.customerEmail) {
+                        <small>{{ session.customerEmail }}</small>
+                      }
+                      @if (session.customerPhone) {
+                        <small>{{ session.customerPhone }}</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="session-customer__sales">
+                    <button
+                      type="button"
+                      class="secondary action-button action-button--icon action-button--sale action-button--subscription"
+                      title="Vendre un abonnement"
+                      (click)="$event.stopPropagation(); openSubscriptionFor(session)"
+                    >
+                      <span class="sale-icon sale-icon--subscription" aria-hidden="true"></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary action-button action-button--icon action-button--sale action-button--product"
+                      title="Vendre un produit"
+                      (click)="$event.stopPropagation(); openProductFor(session)"
+                    >
+                      <span class="sale-icon sale-icon--product" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+              </td>
+              <td class="sessions-table__state">
+                <span class="status-pill" [attr.data-state]="statusLabel(session)">{{ statusLabel(session) }}</span>
+              </td>
+              <td class="mono">{{ consumedLabel(session) }}</td>
+              <td class="mono">{{ remainingCreditLabel(session) }}</td>
+              <td class="mono">{{ liveAmountDue(session) }}</td>
+              <td class="sessions-table__workstation">
+                <input
+                  type="text"
+                  [value]="workstationFor(session.id)"
+                  [attr.list]="'workstationSuggestions-' + session.id"
+                  placeholder="Choisir un poste"
+                  (input)="updateWorkstationInput(session.id, $any($event.target).value)"
+                  (click)="$event.stopPropagation()"
+                  (blur)="persistWorkstation(session.id)"
+                  (change)="persistWorkstation(session.id)"
+                />
+                <datalist [id]="'workstationSuggestions-' + session.id">
+                  @for (workstation of workstations(); track workstation.id) {
+                    <option [value]="workstation.name"></option>
+                  }
+                </datalist>
+              </td>
+              <td class="sessions-table__actions" (click)="$event.stopPropagation()">
+                <button type="button" class="secondary action-button detail-button" (click)="toggleDetail(session)">
+                  <span class="detail-button__icon">+</span>
+                </button>
+                <button
+                  type="button"
+                  class="secondary action-button action-button--icon"
+                  [title]="session.paused ? 'Reprendre' : 'Pause'"
+                  (click)="togglePause(session)"
+                >
+                  @if (session.paused) {
+                    <span class="action-icon action-icon--play" aria-hidden="true"></span>
+                  } @else {
+                    <span class="action-icon action-icon--pause" aria-hidden="true"></span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="secondary action-button action-button--icon"
+                  title="Arreter"
+                  (click)="stop(session.id)"
+                >
+                  <span class="action-icon action-icon--stop" aria-hidden="true"></span>
+                </button>
+                <button
+                  type="button"
+                  class="action-button pay-button"
+                  [class.pay-button--ready]="canPay(session)"
+                  [disabled]="!canPay(session)"
+                  (click)="openPaymentFor(session)"
+                >
+                  Payer
+                </button>
+              </td>
+            </tr>
+            @if (isDetailOpen(session.id)) {
+              <tr class="detail-row">
+                <td colspan="7">
+                  <section class="inline-detail">
+                    <div class="inline-detail__main">
+                      <section class="detail-toolbar">
+                        <h3>Lignes de session</h3>
+                      </section>
+
+                      @if (!sessionSales().length) {
+                        <p class="detail-empty">Aucune ligne rattachee.</p>
+                      } @else {
+                        <ul class="timeline">
+                          @for (sale of sessionSales(); track sale.id) {
+                            <li
+                              [class.timeline__debt]="sale.debtCreated"
+                              [class.is-drop-target]="isSaleDropTarget(sale.id)"
+                              [class.is-draggable]="isMergeableSale(sale)"
+                              [draggable]="isMergeableSale(sale)"
+                              [title]="isMergeableSale(sale) ? 'Glisser sur une ligne identique pour fusionner.' : ''"
+                              (dragstart)="startSaleDrag(sale)"
+                              (dragend)="endSaleDrag()"
+                              (dragover)="handleSaleDragOver($event, sale)"
+                              (dragleave)="clearSaleDropTarget(sale.id)"
+                              (drop)="dropSaleOn(sale)"
+                            >
+                              <label class="timeline__debt-toggle">
+                                <input
+                                  type="checkbox"
+                                  [checked]="sale.debtCreated"
+                                  (change)="toggleSaleDebt(sale)"
+                                />
+                                <span>Dette</span>
+                              </label>
+                              <div class="timeline__body">
+                                <div class="timeline__title-row">
+                                  <strong>{{ sale.label }}</strong>
+                                  <span class="timeline__type">{{ saleTypeLabel(sale) }}</span>
+                                </div>
+                                <small>{{ sale.createdAt }}</small>
+                              </div>
+                              <div class="timeline__tail">
+                                <span class="mono">{{ money(sale.amountCents) }}</span>
+                                <button type="button" class="timeline__remove" (click)="removeSale(sale)">-</button>
+                              </div>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </div>
+
+                    <aside class="detail-comment">
+                      <label class="detail-comment__field">
+                        <span class="detail-comment__title">Commentaire</span>
+                        <textarea
+                          rows="7"
+                          [value]="commentFor(session.id)"
+                          (input)="updateComment(session.id, $any($event.target).value)"
+                          (blur)="persistComment(session.id)"
+                        ></textarea>
+                      </label>
+                    </aside>
+                  </section>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  @if (productModalOpen()) {
+    <div class="modal-backdrop" (click)="closeProductModal()">
+      <section class="modal-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>Vendre un produit</h2>
+          <button type="button" class="secondary" (click)="closeProductModal()">Fermer</button>
+        </header>
+        <form [formGroup]="productSaleForm" class="modal-form" (ngSubmit)="createProductSale()">
+          <label>
+            <span>Produit</span>
+            <select formControlName="productId">
+              @for (product of products(); track product.id) {
+                <option [value]="product.id">{{ product.name }} - {{ money(product.priceCents) }}</option>
+              }
+            </select>
+          </label>
+          <label class="checkbox-row checkbox-row--boxed">
+            <input formControlName="createDebt" type="checkbox" />
+            <span>Mettre cette ligne en dette</span>
+          </label>
+          <button type="submit">Ajouter le produit</button>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (subscriptionModalOpen()) {
+    <div class="modal-backdrop" (click)="closeSubscriptionModal()">
+      <section class="modal-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>Vendre un abonnement</h2>
+          <button type="button" class="secondary" (click)="closeSubscriptionModal()">Fermer</button>
+        </header>
+        <form [formGroup]="subscriptionSaleForm" class="modal-form" (ngSubmit)="createSubscriptionSale()">
+          <label>
+            <span>Offre</span>
+            <select formControlName="offerId">
+              @for (offer of subscriptionOffers(); track offer.id) {
+                <option [value]="offer.id">{{ offer.name }} - {{ money(offer.priceCents) }}</option>
+              }
+            </select>
+          </label>
+          <label class="checkbox-row checkbox-row--boxed">
+            <input formControlName="createDebt" type="checkbox" />
+            <span>Mettre cette ligne en dette</span>
+          </label>
+          <button type="submit">Ajouter l'abonnement</button>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (paymentModalOpen() && selectedSession()) {
+    <div class="modal-backdrop" (click)="closePaymentModal()">
+      <section class="modal-card modal-card--wide" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>Regler la session</h2>
+          <button type="button" class="secondary" (click)="closePaymentModal()">Fermer</button>
+        </header>
+        <div class="payment-grid">
+          <p>Connexion: <strong>{{ money(paymentConnectionAmount()) }}</strong></p>
+          <p>Achats du jour: <strong>{{ money(sessionDaySalesTotal()) }}</strong></p>
+          <p>Dettes ouvertes distinctes: <strong>{{ money(sessionOpenDebtTotal()) }}</strong></p>
+          <p>Total a encaisser: <strong>{{ money(paymentFinalTotal()) }}</strong></p>
+        </div>
+        <p class="detail-empty">
+          Pour augmenter le credit et reduire le tarif d'une session, ajoutez d'abord l'abonnement depuis l'action dediee.
+        </p>
+        <button type="button" (click)="confirmPayment()">Encaisser {{ money(paymentFinalTotal()) }}</button>
+      </section>
+    </div>
+  }
+</section>
