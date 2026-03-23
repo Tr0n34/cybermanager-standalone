@@ -73,7 +73,7 @@ export class InvoicesDesktopService {
           label: line.label,
           quantity: line.quantity,
           unitPriceHtCents: line.unitPriceHtCents,
-          vatCents: line.vatCents,
+          vatRatePercent: line.vatRatePercent,
         })),
       },
     });

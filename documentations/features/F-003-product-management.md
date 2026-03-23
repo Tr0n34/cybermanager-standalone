@@ -6,7 +6,7 @@ Gestion des produits vendus par le cybercafe
 
 ## Contexte
 
-Le cybercafe vend des produits aux clients, par exemple des boissons, snacks, accessoires ou services complementaires.
+Le cybercafe vend des produits aux clients, par exemple des boissons, accessoires ou services complementaires.
 L'application doit permettre de gerer ce catalogue afin de faciliter les ventes.
 
 ## Acteurs
@@ -24,6 +24,9 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 - exposition d'un endpoint de recherche avec filtres `term`, `status` et `category`
 - ajout d'une page Angular de gestion du catalogue avec service API dedie
 - conservation d'un modele de produit simple oriente vente : nom, prix, categorie, statut
+- ajout d'un ecran dedie aux types de produits relies au catalogue
+- rattachement obligatoire de chaque produit a un type de produit porteur de TVA
+- maintien d'une categorie produit saisissable librement, sans liste fermee
 - ajout de la suppression produit
 - refonte de l'ecran en mode liste compacte
 - filtres instantanes par nom, categorie et statut avec pagination et taille de page configurable
@@ -43,7 +46,8 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 - un produit possede un nom
 - un produit possede un prix de vente
 - un produit peut etre actif ou inactif
-- un produit peut appartenir a une categorie
+- un produit est rattache a un type de produit
+- le type de produit porte le taux de TVA reutilise par la facturation
 - un produit inactif ne peut plus etre vendu
 - l'historique des ventes doit rester coherent meme si le produit est modifie plus tard
 
@@ -52,6 +56,11 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 ### Cas d'usage
 - CreateProduct
 - UpdateProduct
+- CreateProductType
+- UpdateProductType
+- DeleteProductType
+- SearchProductTypes
+- GetProductTypeDetails
 - ActivateProduct
 - DeactivateProduct
 - DeleteProduct
@@ -60,7 +69,9 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 
 ### Domain
 - Product
+- ProductType
 - ProductId
+- ProductTypeId
 - ProductStatus
 - Money
 
@@ -71,6 +82,11 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 - DeactivateProductUseCase
 - SearchProductsUseCase
 - GetProductDetailsUseCase
+- CreateProductTypeUseCase
+- UpdateProductTypeUseCase
+- DeleteProductTypeUseCase
+- SearchProductTypesUseCase
+- GetProductTypeDetailsUseCase
 - ProductView
 
 ### Infrastructure
@@ -97,9 +113,13 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 
 ### Ecrans
 - liste des produits
+- liste des types de produits
 - detail produit
+- detail type de produit
 - creation produit
+- creation type de produit
 - edition produit
+- edition type de produit
 - navigation depuis le shell principal vers l'ecran catalogue
 
 ### Composants
@@ -107,10 +127,11 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 - product-form
 - product-status-badge
 - product-category-filter
+- product-type-selector
 
 ### Navigation et comportements UI
 - la liste se charge a l'ouverture de l'ecran
-- les filtres nom, categorie et statut filtrent la liste immediatement a chaque saisie
+- les filtres nom, type de produit et statut filtrent la liste immediatement a chaque saisie
 - la taille de page est configurable et la pagination reste dans l'ecran
 - le tableau catalogue reste compact avec badges de statut visuellement plus lisibles
 - le bouton "Creer un nouveau produit" reste visible en haut de page a cote du bouton `Filtres`
@@ -118,6 +139,9 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 - le panneau des filtres s'ouvre et se referme avec une animation legere coherente avec les autres CRUD frontend
 - le clic sur une ligne ou une action d'edition ouvre une modale de modification
 - le clic sur "Creer un nouveau produit" ouvre une modale de creation au-dessus du catalogue
+- le clic sur `Types de produits` ouvre un ecran CRUD dedie dans la meme zone `Gestion des tarifs`
+- la creation ou l'edition d'un produit impose le choix d'un type de produit
+- l'ecran produit n'expose plus de champ `categorie` distinct ; le type de produit est la seule classification visible
 - l'annulation dans la modale ferme la modale et laisse l'utilisateur sur le catalogue produits
 - l'enregistrement dans la modale ferme la modale et recharge immediatement la liste dans un etat de filtres permettant de voir le nouveau produit
 - apres modification, activation, desactivation ou suppression, la liste est rechargee
@@ -131,7 +155,9 @@ Permettre la creation, la consultation, la modification, l'activation et la desa
 
 - un employe peut consulter le catalogue
 - un administrateur peut creer et modifier un produit
+- un administrateur peut creer, modifier et supprimer un type de produit
 - un produit inactif n'apparait plus dans les ventes
+- un produit ne peut pas etre enregistre sans type de produit
 - la liste permet de filtrer les produits actifs et inactifs
 - la creation produit est accessible depuis l'ecran liste sans navigation cassee
 - un produit peut etre supprime depuis l'ecran d'edition

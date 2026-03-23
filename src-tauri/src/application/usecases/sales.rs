@@ -54,12 +54,16 @@ impl CreateSaleUseCase {
         if command.customer_name.trim().is_empty() {
             return Err(ApplicationError::validation("Le client est requis."));
         }
+        if command.quantity == 0 {
+            return Err(ApplicationError::validation("La quantite doit etre strictement positive."));
+        }
         let sale = SaleRecord {
             id: repository.next_sale_id().map_err(ApplicationError::from)?,
             session_id: command.session_id,
             customer_name: command.customer_name.trim().to_string(),
             sale_type: command.sale_type.trim().to_uppercase(),
             label: command.label.trim().to_string(),
+            quantity: command.quantity,
             amount_cents: command.amount_cents,
             created_at: current_iso_date(),
             debt_created: command.create_debt,
@@ -115,6 +119,7 @@ impl ReplacePricingRulesUseCase {
                 minutes: rule.minutes,
                 duration_minutes: rule.duration_minutes,
                 price_cents: rule.price_cents,
+                vat_rate_percent: rule.vat_rate_percent,
             })
             .collect::<Vec<_>>();
         Ok(repository
@@ -272,6 +277,7 @@ impl MergeSaleLinesUseCase {
             customer_name: target.customer_name.clone(),
             sale_type: target.sale_type.clone(),
             label: target.label.clone(),
+            quantity: source.quantity + target.quantity,
             amount_cents: source.amount_cents + target.amount_cents,
             created_at: target.created_at.clone(),
             debt_created: target.debt_created,
@@ -377,7 +383,8 @@ fn validate_mergeable_product_lines(source: &SaleRecord, target: &SaleRecord) ->
         && source.session_id == target.session_id
         && source.created_at == target.created_at
         && source.label.eq_ignore_ascii_case(&target.label)
-        && source.amount_cents == target.amount_cents
+        && source.amount_cents.saturating_mul(target.quantity as u64)
+            == target.amount_cents.saturating_mul(source.quantity as u64)
         && source.debt_created == target.debt_created;
 
     if !same_identity {

@@ -32,6 +32,8 @@ Permettre, apres arret d'une session, d'ajouter des ventes rattachees a cette se
 - une vente rattachee a la session doit recalculer les montants visibles dans `A payer`
 - les montants visibles dans `A payer` excluent les lignes passees en dette
 - deux lignes produit strictement identiques du detail de session peuvent etre fusionnees par glisser-deposer, y compris en dette
+- une ligne produit du detail de session peut augmenter sa quantite via un bouton `+` sans rouvrir la modale de vente
+- les lignes en dette de meme nature sont regroupees visuellement dans le detail de session avec une quantite explicite
 - si un abonnement ajoute des minutes a une session, ces minutes couvrent le temps consomme de la session meme si celle-ci a commence comme session journaliere
 - si un abonnement rattache a la session est passe en dette, son prix sort du `A payer` immediat mais les minutes ajoutees restent acquises
 - si un abonnement rattache a la session est supprime, ses minutes sont retirees et le montant connexion doit etre recalcule en consequence
@@ -97,6 +99,8 @@ Permettre, apres arret d'une session, d'ajouter des ventes rattachees a cette se
 - le montant connexion affiche dans la modale de paiement provient de l'etat backend de la session, jamais d'un multiplicateur frontend code en dur
 - le detail de session affiche un cadre commentaire a droite, plus haut et visuellement rapproche des actions de ligne
 - le detail de session garde des lignes d'achats de hauteur stable, meme quand une seule ligne est affichee
+- le detail de session affiche une colonne `Quantite` avant le montant
+- les actions compactes locales utilisent un bouton `-` rouge pour supprimer et un bouton `+` vert pour ajouter une unite
 
 ### Vigilances d'implementation
 
@@ -111,6 +115,8 @@ Permettre, apres arret d'une session, d'ajouter des ventes rattachees a cette se
 - apres arret d'une session, une vente d'abonnement peut etre enregistree depuis le detail de session
 - toute vente enregistree apparait ensuite dans les achats de la session
 - deux lignes produit identiques peuvent etre regroupees depuis le detail sans quitter l'ecran
+- une ligne produit peut voir sa quantite augmentee depuis le detail de session
+- les lignes en dette identiques sont regroupees visuellement avec leur quantite
 - la modale de paiement permet d'ajouter un abonnement
 - le total final de la modale de paiement est recalcule immediatement apres ajout ou retrait d'abonnement
 - le temps de depassement couvert par l'abonnement n'est plus facture comme connexion

@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
-import { ProductRecord, TransportError } from '../../models/product-record';
+import { ProductRecord, ProductTypeRecord, TransportError } from '../../models/product-record';
 import { ProductsDesktopService } from '../../services/products-desktop.service';
 
 @Component({
@@ -21,13 +21,14 @@ export class ProductsPageComponent {
   protected readonly editModalOpen = signal(false);
   protected readonly selectedProductId = signal<number | null>(null);
   protected readonly products = signal<readonly ProductRecord[]>([]);
+  protected readonly productTypes = signal<readonly ProductTypeRecord[]>([]);
   protected readonly currentPage = signal(1);
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
 
   protected readonly filtersForm = this.formBuilder.group({
     term: this.formBuilder.nonNullable.control(''),
-    category: this.formBuilder.nonNullable.control('' as '' | 'Boissons' | 'Services' | 'Snacks' | 'Accessoires'),
+    productTypeId: this.formBuilder.control<number | null>(null),
     status: this.formBuilder.nonNullable.control('' as '' | 'ACTIVE' | 'DISABLED'),
     pageSize: this.formBuilder.nonNullable.control(10),
   });
@@ -35,12 +36,12 @@ export class ProductsPageComponent {
   protected readonly editorForm = this.formBuilder.group({
     id: this.formBuilder.control<number | null>(null),
     name: this.formBuilder.nonNullable.control(''),
-    category: this.formBuilder.nonNullable.control('Boissons'),
+    productTypeId: this.formBuilder.control<number | null>(null),
     priceCents: this.formBuilder.nonNullable.control(150),
   });
 
   constructor() {
-    void this.loadProducts();
+    void this.initialize();
   }
 
   protected toggleFilters(): void {
@@ -53,6 +54,10 @@ export class ProductsPageComponent {
   }
 
   protected openCreateModal(): void {
+    if (!this.productTypes().length) {
+      this.errorMessage.set("Creez d'abord un type de produit avant d'ajouter un produit.");
+      return;
+    }
     this.errorMessage.set('');
     this.successMessage.set('');
     this.selectedProductId.set(null);
@@ -61,7 +66,7 @@ export class ProductsPageComponent {
     this.editorForm.setValue({
       id: null,
       name: '',
-      category: 'Boissons',
+      productTypeId: this.productTypes()[0]?.id ?? null,
       priceCents: 150,
     });
   }
@@ -78,7 +83,7 @@ export class ProductsPageComponent {
       this.editorForm.setValue({
         id: product.id,
         name: product.name,
-        category: product.category,
+        productTypeId: product.productTypeId,
         priceCents: product.priceCents,
       });
     } catch (error) {
@@ -106,18 +111,22 @@ export class ProductsPageComponent {
     this.successMessage.set('');
 
     try {
+      const productType = this.productTypes().find((entry) => entry.id === value.productTypeId);
+      const normalizedCategory = productType?.name ?? '';
       if (value.id) {
         await this.productsDesktopService.update({
           id: value.id,
           name: value.name,
-          category: value.category,
+          category: normalizedCategory,
+          productTypeId: value.productTypeId ?? 0,
           priceCents: value.priceCents,
         });
         this.successMessage.set('Produit mis a jour.');
       } else {
         await this.productsDesktopService.create({
           name: value.name,
-          category: value.category,
+          category: normalizedCategory,
+          productTypeId: value.productTypeId ?? 0,
           priceCents: value.priceCents,
         });
         this.successMessage.set('Produit cree.');
@@ -208,15 +217,31 @@ export class ProductsPageComponent {
       const value = this.filtersForm.getRawValue();
       const products = await this.productsDesktopService.search({
         term: value.term,
-        category: value.category,
         status: value.status,
       });
-      this.products.set(products);
+      this.products.set(
+        value.productTypeId
+          ? products.filter((product) => product.productTypeId === value.productTypeId)
+          : products,
+      );
       this.currentPage.set(Math.min(this.currentPage(), Math.max(1, this.totalPages())));
     } catch (error) {
       this.errorMessage.set(this.readErrorMessage(error));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  private async initialize(): Promise<void> {
+    await this.loadProductTypes();
+    await this.loadProducts();
+  }
+
+  private async loadProductTypes(): Promise<void> {
+    try {
+      this.productTypes.set(await this.productsDesktopService.searchProductTypes());
+    } catch (error) {
+      this.errorMessage.set(this.readErrorMessage(error));
     }
   }
 
@@ -236,7 +261,7 @@ export class ProductsPageComponent {
     this.currentPage.set(1);
     this.filtersForm.patchValue({
       term: '',
-      category: '',
+      productTypeId: null,
       status: '',
     });
   }

@@ -29,6 +29,18 @@ const STARTUP_MIGRATIONS: &[(&str, &str)] = &[
         "0007_add_customer_contact_fields.sql",
         include_str!("../../../migrations/0007_add_customer_contact_fields.sql"),
     ),
+    (
+        "0008_add_sale_quantity.sql",
+        include_str!("../../../migrations/0008_add_sale_quantity.sql"),
+    ),
+    (
+        "0009_add_product_types_and_vat.sql",
+        include_str!("../../../migrations/0009_add_product_types_and_vat.sql"),
+    ),
+    (
+        "0010_allow_decimal_vat_rates.sql",
+        include_str!("../../../migrations/0010_allow_decimal_vat_rates.sql"),
+    ),
 ];
 
 pub fn run_startup_migrations(database_url: &str) -> Result<(), String> {

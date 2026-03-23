@@ -22,6 +22,7 @@ Permettre la gestion d'une grille de tarifs de connexion basee sur des plages de
 - factorisation de la grille dans le domaine `sales` via `ConnectionPricingRule`
 - reutilisation de la meme grille par la vente de temps et les vues de suivi et d'historique
 - ajout d'une page Angular dediee a la saisie et a l'edition des paliers
+- ajout d'une TVA editable sur chaque palier de connexion avec valeur initiale `20%`
 - ajout recent d'un panneau lateral d'ajout de plage, ouvert via un bouton sous le titre et referme par defaut avec animation legere
 - ajout recent d'une modale de calcul de tarif de connexion a partir du temps saisi et de la grille courante
 - ajout recent d'une edition explicite par ligne via un bouton `Modifier`, sans champs saisissables en permanence dans la grille active
@@ -45,6 +46,7 @@ Permettre la gestion d'une grille de tarifs de connexion basee sur des plages de
 
 - une plage de tarif contient une duree exprimee en heures et minutes
 - une plage de tarif contient un prix
+- une plage de tarif contient un taux de TVA editable
 - une duree doit etre strictement positive
 - un prix doit etre strictement positif
 - une duree ne peut etre definie qu'une seule fois dans la grille
@@ -94,6 +96,7 @@ Permettre la gestion d'une grille de tarifs de connexion basee sur des plages de
 
 ### Contrats API attendus
 - `GET /api/pricing/connection-time` retourne une collection de paliers ordonnee avec `hours`, `minutes`, `durationMinutes` et `price`
+- `GET /api/pricing/connection-time` retourne aussi `vatRatePercent`
 - `PUT /api/pricing/connection-time` remplace la grille active complete a partir d'une collection de paliers
 - les vues session exposees par `/api/sessions/current` et `/api/sessions/day` retournent aussi `calculatedPrice` pour le temps et `totalAmountDue` pour la somme `temps + achats produits du jour`
 
@@ -126,6 +129,7 @@ Permettre la gestion d'une grille de tarifs de connexion basee sur des plages de
 - un bouton `Calculer un tarif de connexion` ouvre une modale de simulation sans modifier la grille
 - la simulation frontend doit reprendre la meme logique de couverture minimale que le backend pour une duree non exactement couverte par un palier
 - la grille active affiche les durees et prix en lecture seule tant qu'une ligne n'est pas explicitement en mode edition
+- chaque ligne de la grille affiche et permet de modifier la TVA du palier
 - lorsqu'une plage est ajoutee, modifiee ou retiree, l'ecran doit indiquer clairement que la grille n'est pas encore validee
 - le bouton d'action `Ajouter une ligne` est place dans le bloc `Grille Tarifaire`, ouvre la modale d'ajout et un bouton `Annuler` dans la modale permet de la refermer
 - si aucun tarif n'est configure, l'arret ou le paiement d'une session remonte une erreur explicite et ne calcule rien par defaut
@@ -136,6 +140,7 @@ Permettre la gestion d'une grille de tarifs de connexion basee sur des plages de
 ## Criteres d'acceptation
 
 - un administrateur peut ajouter une plage de 30 minutes avec un prix
+- un administrateur peut definir ou modifier la TVA d'un palier de connexion
 - un administrateur peut ajouter une plage de 1 heure avec un prix
 - un administrateur peut enregistrer plusieurs plages dans la meme grille
 - un administrateur voit immediatement quand la grille a ete modifiee mais pas encore validee

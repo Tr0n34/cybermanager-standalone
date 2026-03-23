@@ -21,6 +21,7 @@ pub struct CreateSaleCommandDto {
     pub customer_name: String,
     pub sale_type: String,
     pub label: String,
+    pub quantity: u32,
     pub amount_cents: u64,
     pub create_debt: bool,
 }
@@ -53,6 +54,7 @@ pub struct PricingRuleDto {
     pub minutes: u32,
     pub duration_minutes: u32,
     pub price_cents: u64,
+    pub vat_rate_percent: u32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -69,6 +71,7 @@ pub struct SaleDto {
     pub customer_name: String,
     pub sale_type: String,
     pub label: String,
+    pub quantity: u32,
     pub amount_cents: u64,
     pub created_at: String,
     pub debt_created: bool,

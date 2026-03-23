@@ -1,15 +1,21 @@
 use tauri::State;
 
 use crate::application::usecases::products::{
-    CreateProductUseCase, DeleteProductUseCase, DisableProductUseCase, EnableProductUseCase,
-    GetProductDetailsUseCase, SearchProductsUseCase, UpdateProductUseCase,
+    CreateProductTypeUseCase, CreateProductUseCase, DeleteProductTypeUseCase,
+    DeleteProductUseCase, DisableProductUseCase, EnableProductUseCase, GetProductDetailsUseCase,
+    GetProductTypeDetailsUseCase, SearchProductTypesUseCase, SearchProductsUseCase,
+    UpdateProductTypeUseCase, UpdateProductUseCase,
 };
 use crate::tauri::dto::products::{
-    CreateProductCommandDto, ProductDto, SearchProductsQueryDto, UpdateProductCommandDto,
+    CreateProductCommandDto, CreateProductTypeCommandDto, ProductDto, ProductTypeDto,
+    SearchProductTypesQueryDto, SearchProductsQueryDto, UpdateProductCommandDto,
+    UpdateProductTypeCommandDto,
 };
 use crate::tauri::dto::shared::TransportErrorDto;
 use crate::tauri::mappers::products::{
-    to_create_product_command, to_product_dto, to_search_products_query, to_update_product_command,
+    to_create_product_command, to_create_product_type_command, to_product_dto,
+    to_product_type_dto, to_search_product_types_query, to_search_products_query,
+    to_update_product_command, to_update_product_type_command,
 };
 use crate::tauri::mappers::shared::to_transport_error_dto;
 use crate::tauri::state::AppState;
@@ -84,4 +90,57 @@ pub fn disable_product(
 pub fn delete_product(state: State<'_, AppState>, id: u64) -> Result<(), TransportErrorDto> {
     let mut repository = state.products_repository().map_err(to_transport_error_dto)?;
     DeleteProductUseCase::execute(&mut *repository, id).map_err(to_transport_error_dto)
+}
+
+#[::tauri::command]
+pub fn search_product_types(
+    state: State<'_, AppState>,
+    query: SearchProductTypesQueryDto,
+) -> Result<Vec<ProductTypeDto>, TransportErrorDto> {
+    let repository = state.products_repository().map_err(to_transport_error_dto)?;
+    SearchProductTypesUseCase::execute(&*repository, to_search_product_types_query(query))
+        .map(|items| items.into_iter().map(to_product_type_dto).collect())
+        .map_err(to_transport_error_dto)
+}
+
+#[::tauri::command]
+pub fn get_product_type_details(
+    state: State<'_, AppState>,
+    id: u64,
+) -> Result<ProductTypeDto, TransportErrorDto> {
+    let repository = state.products_repository().map_err(to_transport_error_dto)?;
+    GetProductTypeDetailsUseCase::execute(&*repository, id)
+        .map(to_product_type_dto)
+        .map_err(to_transport_error_dto)
+}
+
+#[::tauri::command]
+pub fn create_product_type(
+    state: State<'_, AppState>,
+    command: CreateProductTypeCommandDto,
+) -> Result<ProductTypeDto, TransportErrorDto> {
+    let mut repository = state.products_repository().map_err(to_transport_error_dto)?;
+    CreateProductTypeUseCase::execute(&mut *repository, to_create_product_type_command(command))
+        .map(to_product_type_dto)
+        .map_err(to_transport_error_dto)
+}
+
+#[::tauri::command]
+pub fn update_product_type(
+    state: State<'_, AppState>,
+    command: UpdateProductTypeCommandDto,
+) -> Result<ProductTypeDto, TransportErrorDto> {
+    let mut repository = state.products_repository().map_err(to_transport_error_dto)?;
+    UpdateProductTypeUseCase::execute(&mut *repository, to_update_product_type_command(command))
+        .map(to_product_type_dto)
+        .map_err(to_transport_error_dto)
+}
+
+#[::tauri::command]
+pub fn delete_product_type(
+    state: State<'_, AppState>,
+    id: u64,
+) -> Result<(), TransportErrorDto> {
+    let mut repository = state.products_repository().map_err(to_transport_error_dto)?;
+    DeleteProductTypeUseCase::execute(&mut *repository, id).map_err(to_transport_error_dto)
 }

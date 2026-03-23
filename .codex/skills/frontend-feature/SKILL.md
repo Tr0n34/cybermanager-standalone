@@ -113,6 +113,10 @@ Exceptions autorisees :
 - verifier que les ecrans de type comptoir gardent une zone operationnelle principale plus large
 - verifier que les details sous ligne restent sous ligne si c'est la regle de l'ecran
 - verifier que les ecrans CRUD gardent le pattern `Filtres` et action principale en tete
+- verifier que les boutons compacts d'action locale restent semantiques et coherents visuellement :
+  - bouton `-` destructif en rouge
+  - bouton `+` additif en vert
+  - tailles et alignements homogenes dans une meme ligne
 
 ## Dependency rules
 

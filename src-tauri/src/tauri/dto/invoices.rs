@@ -18,7 +18,7 @@ pub struct CreateManualInvoiceLineDto {
     pub label: String,
     pub quantity: u32,
     pub unit_price_ht_cents: u64,
-    pub vat_cents: u64,
+    pub vat_rate_percent: f64,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -62,6 +62,7 @@ pub struct InvoiceLineDto {
     pub label: String,
     pub quantity: u32,
     pub unit_price_ht_cents: u64,
+    pub vat_rate_percent: f64,
     pub vat_cents: u64,
     pub total_ht_cents: u64,
     pub total_cents: u64,

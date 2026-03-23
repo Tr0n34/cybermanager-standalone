@@ -8,7 +8,12 @@ import { CustomerDetailsRecord, CustomerRecord } from '../../../customers/models
 import { CustomersDesktopService } from '../../../customers/services/customers-desktop.service';
 import { ProductRecord } from '../../../products/models/product-record';
 import { ProductsDesktopService } from '../../../products/services/products-desktop.service';
+import { PricingRuleRecord } from '../../../sales/models/sales-record';
+import { SalesDesktopService } from '../../../sales/services/sales-desktop.service';
+import { SubscriptionOfferRecord } from '../../../subscriptions/models/subscription-offer-record';
+import { SubscriptionsDesktopService } from '../../../subscriptions/services/subscriptions-desktop.service';
 import {
+  InvoiceCatalogItemRecord,
   InvoiceDetailRecord,
   InvoiceDraftLineRecord,
   InvoiceIssuerRecord,
@@ -30,6 +35,8 @@ export class InvoicesPageComponent {
   private readonly invoicesDesktopService = inject(InvoicesDesktopService);
   private readonly customersDesktopService = inject(CustomersDesktopService);
   private readonly productsDesktopService = inject(ProductsDesktopService);
+  private readonly subscriptionsDesktopService = inject(SubscriptionsDesktopService);
+  private readonly salesDesktopService = inject(SalesDesktopService);
   private readonly companyDesktopService = inject(CompanyDesktopService);
 
   protected readonly filtersOpen = signal(false);
@@ -46,6 +53,8 @@ export class InvoicesPageComponent {
   protected readonly selectedCustomerName = signal<string | null>(null);
   protected readonly selectedCustomerDetails = signal<CustomerDetailsRecord | null>(null);
   protected readonly availableProducts = signal<readonly ProductRecord[]>([]);
+  protected readonly availableSubscriptions = signal<readonly SubscriptionOfferRecord[]>([]);
+  protected readonly availablePricingRules = signal<readonly PricingRuleRecord[]>([]);
   protected readonly companyProfile = signal<CompanyProfile | null>(null);
   protected readonly draftLines = signal<readonly InvoiceDraftLineRecord[]>([]);
   protected readonly nextDraftLineId = signal(1);
@@ -78,6 +87,29 @@ export class InvoicesPageComponent {
     Math.max(1, Math.ceil(this.totalInvoicesCount() / this.pageSize())),
   );
   protected readonly hasMultiplePages = computed(() => this.totalPages() > 1);
+  protected readonly availableCatalogItems = computed<readonly InvoiceCatalogItemRecord[]>(() => [
+    ...this.availableProducts().map((product) => ({
+      kind: 'PRODUCT' as const,
+      id: product.id,
+      label: product.name,
+      unitPriceHtCents: product.priceCents,
+      vatRatePercent: product.vatRatePercent,
+    })),
+    ...this.availableSubscriptions().map((offer) => ({
+      kind: 'SUBSCRIPTION' as const,
+      id: offer.id,
+      label: offer.name,
+      unitPriceHtCents: offer.priceCents,
+      vatRatePercent: offer.vatRatePercent,
+    })),
+    ...this.availablePricingRules().map((rule) => ({
+      kind: 'CONNECTION' as const,
+      id: rule.id,
+      label: this.connectionPricingLabel(rule),
+      unitPriceHtCents: rule.priceCents,
+      vatRatePercent: rule.vatRatePercent,
+    })),
+  ]);
   protected readonly draftTotalHtCents = computed(() =>
     this.draftLines().reduce(
       (sum, line) => sum + Math.max(line.unitPriceHtCents, 0) * Math.max(line.quantity || 0, 0),
@@ -85,7 +117,7 @@ export class InvoicesPageComponent {
     ),
   );
   protected readonly draftTotalVatCents = computed(() =>
-    this.draftLines().reduce((sum, line) => sum + Math.max(line.vatCents, 0), 0),
+    this.draftLines().reduce((sum, line) => sum + this.lineVatCents(line), 0),
   );
   protected readonly draftTotalCents = computed(() =>
     this.draftTotalHtCents() + this.draftTotalVatCents(),
@@ -149,6 +181,10 @@ export class InvoicesPageComponent {
     this.selectedCustomerDetails.set(null);
   }
 
+  protected closeSelectedInvoice(): void {
+    this.selectedInvoice.set(null);
+  }
+
   protected async load(): Promise<void> {
     this.errorMessage.set('');
     try {
@@ -191,9 +227,9 @@ export class InvoicesPageComponent {
         label: line.label.trim(),
         quantity: Math.max(Number(line.quantity) || 0, 0),
         unitPriceHtCents: Math.max(Number(line.unitPriceHtCents) || 0, 0),
-        vatCents: Math.max(Number(line.vatCents) || 0, 0),
+        vatRatePercent: Math.max(Number(line.vatRatePercent) || 0, 0),
       }))
-      .filter((line) => line.productId !== null);
+      .filter((line) => line.sourceId !== null);
 
     this.errorMessage.set('');
     this.infoMessage.set('');
@@ -212,13 +248,14 @@ export class InvoicesPageComponent {
         this.errorMessage.set('Ajoutez au moins une ligne de facture.');
         return;
       }
-      if (lines.some((line) => line.productId === null || !line.label)) {
-        this.errorMessage.set('Chaque ligne de facture doit etre rattachee a un produit.');
+      if (lines.some((line) => line.sourceId === null || !line.label)) {
+        this.errorMessage.set('Chaque ligne de facture doit etre rattachee a un produit, abonnement ou service.');
         return;
       }
 
-      this.selectedInvoice.set(await this.invoicesDesktopService.createManual(customerName, issuer, recipient, lines));
+      await this.invoicesDesktopService.createManual(customerName, issuer, recipient, lines);
       await this.load();
+      this.selectedInvoice.set(null);
       this.infoMessage.set('Facture manuelle creee.');
       this.closeCreateModal();
     } catch (error) {
@@ -297,8 +334,13 @@ export class InvoicesPageComponent {
     return (Math.max(amountCents, 0) / InvoicesPageComponent.EURO_TO_CENTS).toFixed(2);
   }
 
+  protected lineVatCents(line: InvoiceDraftLineRecord): number {
+    const totalHt = Math.max(line.unitPriceHtCents, 0) * Math.max(line.quantity || 0, 0);
+    return Math.round((totalHt * Math.max(line.vatRatePercent || 0, 0)) / 100);
+  }
+
   protected lineTotalCents(line: InvoiceDraftLineRecord): number {
-    return Math.max(line.unitPriceHtCents, 0) * Math.max(line.quantity || 0, 0) + Math.max(line.vatCents, 0);
+    return Math.max(line.unitPriceHtCents, 0) * Math.max(line.quantity || 0, 0) + this.lineVatCents(line);
   }
 
   protected async onCustomerQueryChanged(): Promise<void> {
@@ -374,38 +416,55 @@ export class InvoicesPageComponent {
     );
   }
 
-  protected updateDraftLineVat(lineId: number, vatEuros: number): void {
-    const vatCents = this.euroAmountToCents(vatEuros);
+  protected updateDraftLineVatRate(lineId: number, vatRatePercent: number): void {
     this.draftLines.update((lines) =>
-      lines.map((line) => (line.id === lineId ? { ...line, vatCents: Math.max(vatCents || 0, 0) } : line)),
+      lines.map((line) =>
+        line.id === lineId
+          ? { ...line, vatRatePercent: Math.max(Math.min(vatRatePercent || 0, 100), 0) }
+          : line,
+      ),
     );
   }
 
-  protected updateDraftLineProduct(lineId: number, productId: number): void {
-    const product = this.availableProducts().find((entry) => entry.id === productId) ?? null;
+  protected updateDraftLineSource(lineId: number, value: string): void {
+    const item = this.findCatalogItemByValue(value);
     this.draftLines.update((lines) =>
       lines.map((line) => {
         if (line.id !== lineId) {
           return line;
         }
 
-        if (!product) {
-          return { ...line, productId: null, label: '', unitPriceHtCents: 0, vatCents: 0 };
+        if (!item) {
+          return {
+            ...line,
+            sourceId: null,
+            label: '',
+            unitPriceHtCents: 0,
+            vatRatePercent: 20,
+          };
         }
 
-        const quantity = Math.max(line.quantity || 1, 1);
-        const totalHt = product.priceCents * quantity;
-        const vatCents = Math.round(totalHt * 0.2);
         return {
           ...line,
-          productId: product.id,
-          label: product.name,
-          quantity,
-          unitPriceHtCents: product.priceCents,
-          vatCents,
+          sourceKind: item.kind,
+          sourceId: item.id,
+          label: item.label,
+          quantity: Math.max(line.quantity || 1, 1),
+          unitPriceHtCents: item.unitPriceHtCents,
+          vatRatePercent: item.vatRatePercent,
         };
       }),
     );
+  }
+
+  protected catalogValue(line: InvoiceDraftLineRecord): string {
+    return line.sourceId === null ? '' : `${line.sourceKind}:${line.sourceId}`;
+  }
+
+  protected catalogLabel(item: InvoiceCatalogItemRecord): string {
+    const kindLabel =
+      item.kind === 'PRODUCT' ? 'Produit' : item.kind === 'SUBSCRIPTION' ? 'Forfait' : 'Service';
+    return `${kindLabel} - ${item.label} - ${this.money(item.unitPriceHtCents)} - TVA ${item.vatRatePercent}%`;
   }
 
   private async loadCustomerSuggestions(term: string): Promise<void> {
@@ -480,11 +539,12 @@ export class InvoicesPageComponent {
   private createEmptyDraftLine(): InvoiceDraftLineRecord {
     return {
       id: this.nextDraftLineId(),
-      productId: null,
+      sourceKind: 'PRODUCT',
+      sourceId: null,
       label: '',
       quantity: 1,
       unitPriceHtCents: 0,
-      vatCents: 0,
+      vatRatePercent: 20,
     };
   }
 
@@ -501,35 +561,24 @@ export class InvoicesPageComponent {
       return;
     }
 
-    const matchingProducts = customerDetails.purchaseHistory
+    const matchingItems = customerDetails.purchaseHistory
       .filter((purchase) => purchase.occurredAt === latestOccurredAt)
-      .map((purchase) => {
-        const product = this.findProductByLabel(purchase.label);
-        if (!product) {
-          return null;
-        }
+      .map((purchase) => this.findCatalogItemByLabel(purchase.label))
+      .filter((item): item is InvoiceCatalogItemRecord => item !== null);
 
-        return {
-          productId: product.id,
-          label: product.name,
-          unitPriceHtCents: product.priceCents,
-          vatCents: Math.round(product.priceCents * 0.2),
-        };
-      })
-      .filter((line): line is { productId: number; label: string; unitPriceHtCents: number; vatCents: number } => line !== null);
-
-    if (!matchingProducts.length) {
+    if (!matchingItems.length) {
       this.resetDraftLines();
       return;
     }
 
-    const prefilledLines = matchingProducts.map((line, index) => ({
+    const prefilledLines = matchingItems.map((item, index) => ({
       id: index + 1,
-      productId: line.productId,
-      label: line.label,
+      sourceKind: item.kind,
+      sourceId: item.id,
+      label: item.label,
       quantity: 1,
-      unitPriceHtCents: line.unitPriceHtCents,
-      vatCents: line.vatCents,
+      unitPriceHtCents: item.unitPriceHtCents,
+      vatRatePercent: item.vatRatePercent,
     }));
     this.draftLines.set(prefilledLines);
     this.nextDraftLineId.set(prefilledLines.length + 1);
@@ -541,6 +590,22 @@ export class InvoicesPageComponent {
         this.availableProducts.set(await this.productsDesktopService.search({ status: 'ACTIVE' }));
       } catch {
         this.availableProducts.set([]);
+      }
+    }
+
+    if (!this.availableSubscriptions().length) {
+      try {
+        this.availableSubscriptions.set(await this.subscriptionsDesktopService.search({ status: 'ACTIVE' }));
+      } catch {
+        this.availableSubscriptions.set([]);
+      }
+    }
+
+    if (!this.availablePricingRules().length) {
+      try {
+        this.availablePricingRules.set(await this.salesDesktopService.getPricing());
+      } catch {
+        this.availablePricingRules.set([]);
       }
     }
 
@@ -566,9 +631,33 @@ export class InvoicesPageComponent {
     return Math.max(Math.round((Number(value) || 0) * InvoicesPageComponent.EURO_TO_CENTS), 0);
   }
 
-  private findProductByLabel(label: string): ProductRecord | null {
+  private findCatalogItemByLabel(label: string): InvoiceCatalogItemRecord | null {
     const normalizedLabel = label.trim().toLowerCase();
-    return this.availableProducts().find((product) => product.name.trim().toLowerCase() === normalizedLabel) ?? null;
+    return (
+      this.availableCatalogItems().find((item) => item.label.trim().toLowerCase() === normalizedLabel) ?? null
+    );
+  }
+
+  private findCatalogItemByValue(value: string): InvoiceCatalogItemRecord | null {
+    const [kind, rawId] = value.split(':');
+    const id = Number(rawId);
+    if (!kind || !Number.isFinite(id)) {
+      return null;
+    }
+
+    return this.availableCatalogItems().find((item) => item.kind === kind && item.id === id) ?? null;
+  }
+
+  private connectionPricingLabel(rule: PricingRuleRecord): string {
+    const hours = Math.floor(rule.durationMinutes / 60);
+    const minutes = rule.durationMinutes % 60;
+    if (hours > 0 && minutes > 0) {
+      return `Temps de connexion ${hours}h${minutes.toString().padStart(2, '0')}`;
+    }
+    if (hours > 0) {
+      return `Temps de connexion ${hours}h`;
+    }
+    return `Temps de connexion ${minutes} min`;
   }
 
   private applyInvoiceSearchResult(result: InvoiceSummaryPageRecord): void {

@@ -3,6 +3,7 @@
     <div>
       <p class="eyebrow">tarifs</p>
       <h1>Tarifs de connexion</h1>
+      <p class="page-description">Chaque palier porte une duree, un prix HT et une TVA modifiable.</p>
     </div>
     <div class="page-actions">
       <button type="button" class="secondary" (click)="load()">Rafraichir</button>
@@ -23,7 +24,7 @@
       <h2>Grille active</h2>
       <ul class="lines">
         @for (rule of pricing(); track rule.id) {
-          <li>{{ rule.durationMinutes }} min - {{ money(rule.priceCents) }}</li>
+          <li>{{ rule.durationMinutes }} min - {{ money(rule.priceCents) }} - TVA {{ rule.vatRatePercent }}%</li>
         }
       </ul>
     </section>
@@ -32,6 +33,12 @@
       <header class="editor-header">
         <h2>Grille Tarifaire</h2>
       </header>
+      <div class="rule-list__head">
+        <span>Duree</span>
+        <span>Prix</span>
+        <span>TVA</span>
+        <span></span>
+      </div>
 
       <ul class="rule-list">
         @for (rule of draftRules(); track rule.id) {
@@ -52,6 +59,16 @@
                 [value]="rule.priceCents"
                 min="1"
                 (input)="updatePrice(rule.id, +$any($event.target).value)"
+              />
+            </label>
+            <label>
+              <span>TVA</span>
+              <input
+                type="number"
+                [value]="rule.vatRatePercent"
+                min="0"
+                max="100"
+                (input)="updateVatRate(rule.id, +$any($event.target).value)"
               />
             </label>
             <button type="button" class="secondary rule-row__remove" (click)="removeRule(rule.id)">Supprimer</button>
@@ -77,6 +94,10 @@
           <label class="sales-page__modal-field">
             <span>Prix</span>
             <input formControlName="priceCents" type="number" min="1" />
+          </label>
+          <label class="sales-page__modal-field">
+            <span>TVA (%)</span>
+            <input formControlName="vatRatePercent" type="number" min="0" max="100" />
           </label>
 
           <div class="modal-actions">

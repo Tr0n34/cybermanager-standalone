@@ -4,6 +4,7 @@ export interface SaleRecord {
   customerName: string;
   saleType: string;
   label: string;
+  quantity: number;
   amountCents: number;
   createdAt: string;
   debtCreated: boolean;
@@ -15,6 +16,7 @@ export interface PricingRuleRecord {
   minutes: number;
   durationMinutes: number;
   priceCents: number;
+  vatRatePercent: number;
 }
 
 export interface DebtRecord {

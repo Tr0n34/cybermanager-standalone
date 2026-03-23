@@ -142,8 +142,8 @@
               <td class="sessions-table__state">
                 <span class="status-pill" [attr.data-state]="statusLabel(session)">{{ statusLabel(session) }}</span>
               </td>
-              <td class="mono">{{ consumedLabel(session) }}</td>
-              <td class="mono">{{ remainingCreditLabel(session) }}</td>
+              <td class="mono sessions-table__metric">{{ consumedLabel(session) }}</td>
+              <td class="mono sessions-table__metric">{{ remainingCreditLabel(session) }}</td>
               <td class="mono">{{ liveAmountDue(session) }}</td>
               <td class="sessions-table__workstation">
                 <input
@@ -162,15 +162,15 @@
                   }
                 </datalist>
               </td>
-              <td class="sessions-table__actions" (click)="$event.stopPropagation()">
-                <button type="button" class="secondary action-button detail-button" (click)="toggleDetail(session)">
+              <td class="sessions-table__actions">
+                <button type="button" class="secondary action-button detail-button" (click)="$event.stopPropagation(); toggleDetail(session)">
                   <span class="detail-button__icon">+</span>
                 </button>
                 <button
                   type="button"
                   class="secondary action-button action-button--icon"
                   [title]="session.paused ? 'Reprendre' : 'Pause'"
-                  (click)="togglePause(session)"
+                  (click)="$event.stopPropagation(); togglePause(session)"
                 >
                   @if (session.paused) {
                     <span class="action-icon action-icon--play" aria-hidden="true"></span>
@@ -182,7 +182,7 @@
                   type="button"
                   class="secondary action-button action-button--icon"
                   title="Arreter"
-                  (click)="stop(session.id)"
+                  (click)="$event.stopPropagation(); stop(session.id)"
                 >
                   <span class="action-icon action-icon--stop" aria-hidden="true"></span>
                 </button>
@@ -191,7 +191,7 @@
                   class="action-button pay-button"
                   [class.pay-button--ready]="canPay(session)"
                   [disabled]="!canPay(session)"
-                  (click)="openPaymentFor(session)"
+                  (click)="$event.stopPropagation(); openPaymentFor(session)"
                 >
                   Payer
                 </button>
@@ -202,17 +202,19 @@
                 <td colspan="7">
                   <section class="inline-detail">
                     <div class="inline-detail__main">
-                      <section class="detail-toolbar">
-                        <h3>Lignes de session</h3>
-                      </section>
-
                       @if (!sessionSales().length) {
                         <p class="detail-empty">Aucune ligne rattachee.</p>
                       } @else {
+                        <div class="tl-h">
+                          <span>Ligne</span>
+                          <span>Quantite</span>
+                          <span>Montant</span>
+                          <span>Actions</span>
+                        </div>
                         <ul class="timeline">
                           @for (sale of sessionSales(); track sale.id) {
                             <li
-                              [class.timeline__debt]="sale.debtCreated"
+                              [class.is-debt]="sale.debtCreated"
                               [class.is-drop-target]="isSaleDropTarget(sale.id)"
                               [class.is-draggable]="isMergeableSale(sale)"
                               [draggable]="isMergeableSale(sale)"
@@ -223,7 +225,7 @@
                               (dragleave)="clearSaleDropTarget(sale.id)"
                               (drop)="dropSaleOn(sale)"
                             >
-                              <label class="timeline__debt-toggle">
+                              <label class="tl-d">
                                 <input
                                   type="checkbox"
                                   [checked]="sale.debtCreated"
@@ -231,16 +233,31 @@
                                 />
                                 <span>Dette</span>
                               </label>
-                              <div class="timeline__body">
-                                <div class="timeline__title-row">
+                              <div class="tl-b">
+                                <div class="tl-r">
                                   <strong>{{ sale.label }}</strong>
-                                  <span class="timeline__type">{{ saleTypeLabel(sale) }}</span>
+                                  <span class="tl-t">{{ saleTypeLabel(sale) }}</span>
                                 </div>
                                 <small>{{ sale.createdAt }}</small>
                               </div>
-                              <div class="timeline__tail">
+                              <div class="tl-q">
+                                <span class="mono">{{ sale.quantity }}</span>
+                              </div>
+                              <div class="tl-tail">
                                 <span class="mono">{{ money(sale.amountCents) }}</span>
-                                <button type="button" class="timeline__remove" (click)="removeSale(sale)">-</button>
+                                <div class="tl-a">
+                                  @if (canIncrementSale(sale)) {
+                                    <button
+                                      type="button"
+                                      class="tl-plus"
+                                      title="Ajouter une unite"
+                                      (click)="incrementSaleQuantity(sale)"
+                                    >
+                                      +
+                                    </button>
+                                  }
+                                  <button type="button" class="tl-minus" title="Supprimer la ligne" (click)="removeSale(sale)">-</button>
+                                </div>
                               </div>
                             </li>
                           }
@@ -284,6 +301,10 @@
                 <option [value]="product.id">{{ product.name }} - {{ money(product.priceCents) }}</option>
               }
             </select>
+          </label>
+          <label>
+            <span>Quantite</span>
+            <input formControlName="quantity" type="number" min="1" class="modal-form__quantity" />
           </label>
           <label class="checkbox-row checkbox-row--boxed">
             <input formControlName="createDebt" type="checkbox" />

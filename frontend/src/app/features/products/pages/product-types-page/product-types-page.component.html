@@ -1,0 +1,130 @@
+<section class="product-types-page">
+  <header class="product-types-page__header">
+    <div>
+      <p class="product-types-page__eyebrow">product type</p>
+      <h1>Types de produits</h1>
+      <p>Chaque type porte un nom et la TVA associee utilisee pour les factures.</p>
+    </div>
+
+    <div class="product-types-page__actions">
+      <button type="button" class="product-types-page__secondary" (click)="toggleFilters()">Filtres</button>
+      <button type="button" class="product-types-page__primary" (click)="openCreateModal()">
+        Creer un nouveau type
+      </button>
+      @if (errorMessage()) {
+        <p class="product-types-page__message product-types-page__message--error">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="product-types-page__message product-types-page__message--success">{{ successMessage() }}</p>
+      }
+    </div>
+  </header>
+
+  <section class="filters-grid" [class.is-open]="filtersOpen()">
+    <form [formGroup]="filtersForm" class="filters-grid__form">
+      <label class="filters-grid__field">
+        <span>Recherche</span>
+        <input formControlName="term" type="text" placeholder="Nom du type" (input)="onFiltersChanged()" />
+      </label>
+    </form>
+  </section>
+
+  <div class="product-types-page__workspace">
+    <section class="product-types-page__list">
+      @if (loading()) {
+        <p class="product-types-page__empty">Chargement des types...</p>
+      } @else if (!productTypes().length) {
+        <p class="product-types-page__empty">Aucun type de produit pour ces filtres.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Nom du type</th>
+              <th>TVA</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (productType of productTypes(); track productType.id) {
+              <tr [class.is-selected]="selectedTypeId() === productType.id" (click)="openEdition(productType.id)">
+                <td>{{ productType.name }}</td>
+                <td>{{ productType.vatRatePercent }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  </div>
+
+  @if (createModalOpen()) {
+    <div class="product-types-page__modal-backdrop" (click)="closeCreateModal()">
+      <section class="product-types-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="product-types-page__panel-header">
+            <div>
+              <p>Creation</p>
+              <h2>Nouveau type de produit</h2>
+            </div>
+          </header>
+
+          <label class="product-types-page__modal-field">
+            <span>Nom du type</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <label class="product-types-page__modal-field">
+            <span>TVA associee (%)</span>
+            <input formControlName="vatRatePercent" type="number" min="0" max="100" step="0.1" />
+          </label>
+
+          <div class="product-types-page__panel-actions product-types-page__panel-actions--modal">
+            <button type="button" class="product-types-page__secondary" (click)="closeCreateModal()">Annuler</button>
+            <button type="submit" class="product-types-page__primary" [disabled]="saving()">
+              {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (editModalOpen()) {
+    <div class="product-types-page__modal-backdrop" (click)="closeEditModal()">
+      <section class="product-types-page__modal" (click)="$event.stopPropagation()">
+        <form [formGroup]="editorForm" (ngSubmit)="submit()">
+          <header class="product-types-page__panel-header">
+            <div>
+              <p>Edition</p>
+              <h2>Modifier un type</h2>
+            </div>
+          </header>
+
+          <label class="product-types-page__modal-field">
+            <span>Nom du type</span>
+            <input formControlName="name" type="text" />
+          </label>
+
+          <label class="product-types-page__modal-field">
+            <span>TVA associee (%)</span>
+            <input formControlName="vatRatePercent" type="number" min="0" max="100" step="0.1" />
+          </label>
+
+          <div class="product-types-page__panel-actions product-types-page__panel-actions--modal product-types-page__panel-actions--between">
+            @if (editorForm.getRawValue().id) {
+              <button type="button" class="product-types-page__danger" (click)="deleteSelectedProductType()">
+                Supprimer
+              </button>
+            }
+
+            <div class="product-types-page__actions product-types-page__actions--modal">
+              <button type="button" class="product-types-page__secondary" (click)="closeEditModal()">Annuler</button>
+              <button type="submit" class="product-types-page__primary" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

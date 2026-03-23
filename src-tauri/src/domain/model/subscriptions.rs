@@ -30,6 +30,7 @@ pub struct SubscriptionOffer {
     name: String,
     price_cents: u64,
     included_minutes: u32,
+    vat_rate_percent: u32,
     status: SubscriptionOfferStatus,
 }
 
@@ -39,6 +40,7 @@ impl SubscriptionOffer {
         name: impl Into<String>,
         price_cents: u64,
         included_minutes: u32,
+        vat_rate_percent: u32,
     ) -> Result<Self, String> {
         let name = name.into().trim().to_string();
 
@@ -54,11 +56,16 @@ impl SubscriptionOffer {
             return Err("La duree incluse doit etre strictement positive.".to_string());
         }
 
+        if vat_rate_percent > 100 {
+            return Err("La TVA de l'offre doit etre comprise entre 0 et 100%.".to_string());
+        }
+
         Ok(Self {
             id,
             name,
             price_cents,
             included_minutes,
+            vat_rate_percent,
             status: SubscriptionOfferStatus::Active,
         })
     }
@@ -68,6 +75,7 @@ impl SubscriptionOffer {
         name: impl Into<String>,
         price_cents: u64,
         included_minutes: u32,
+        vat_rate_percent: u32,
     ) -> Result<(), String> {
         let name = name.into().trim().to_string();
 
@@ -83,9 +91,14 @@ impl SubscriptionOffer {
             return Err("La duree incluse doit etre strictement positive.".to_string());
         }
 
+        if vat_rate_percent > 100 {
+            return Err("La TVA de l'offre doit etre comprise entre 0 et 100%.".to_string());
+        }
+
         self.name = name;
         self.price_cents = price_cents;
         self.included_minutes = included_minutes;
+        self.vat_rate_percent = vat_rate_percent;
 
         Ok(())
     }
@@ -112,6 +125,10 @@ impl SubscriptionOffer {
 
     pub fn included_minutes(&self) -> u32 {
         self.included_minutes
+    }
+
+    pub fn vat_rate_percent(&self) -> u32 {
+        self.vat_rate_percent
     }
 
     pub fn status(&self) -> SubscriptionOfferStatus {

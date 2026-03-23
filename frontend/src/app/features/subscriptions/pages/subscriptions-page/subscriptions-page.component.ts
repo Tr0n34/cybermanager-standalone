@@ -36,6 +36,7 @@ export class SubscriptionsPageComponent {
     name: this.formBuilder.nonNullable.control(''),
     priceCents: this.formBuilder.nonNullable.control(1500),
     includedMinutes: this.formBuilder.nonNullable.control(120),
+    vatRatePercent: this.formBuilder.nonNullable.control(20),
   });
 
   constructor() {
@@ -62,6 +63,7 @@ export class SubscriptionsPageComponent {
       name: '',
       priceCents: 1500,
       includedMinutes: 120,
+      vatRatePercent: 20,
     });
   }
 
@@ -79,6 +81,7 @@ export class SubscriptionsPageComponent {
         name: offer.name,
         priceCents: offer.priceCents,
         includedMinutes: offer.includedMinutes,
+        vatRatePercent: offer.vatRatePercent,
       });
     } catch (error) {
       this.errorMessage.set(this.readErrorMessage(error));
@@ -111,6 +114,7 @@ export class SubscriptionsPageComponent {
           name: value.name,
           priceCents: value.priceCents,
           includedMinutes: value.includedMinutes,
+          vatRatePercent: value.vatRatePercent,
         });
         this.successMessage.set("Offre d'abonnement mise a jour.");
       } else {
@@ -118,6 +122,7 @@ export class SubscriptionsPageComponent {
           name: value.name,
           priceCents: value.priceCents,
           includedMinutes: value.includedMinutes,
+          vatRatePercent: value.vatRatePercent,
         });
         this.successMessage.set("Offre d'abonnement creee.");
         this.revealCreatedOffer();

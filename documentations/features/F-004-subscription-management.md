@@ -22,6 +22,7 @@ Permettre de definir des offres d'abonnement avec un prix et une duree de connex
 - ajout d'un service applicatif dedie aux offres d'abonnement
 - exposition d'une recherche REST avec filtre par libelle et statut
 - standardisation de la duree incluse en `includedMinutes`
+- ajout d'une TVA editable sur les offres d'abonnement avec valeur initiale `20%`
 - ajout d'une page Angular de gestion des offres avec modele et service API dedies
 - ajout de la suppression des offres
 - refonte de l'ecran en mode liste compacte
@@ -43,6 +44,7 @@ Permettre de definir des offres d'abonnement avec un prix et une duree de connex
 - une offre d'abonnement possede un prix
 - une offre d'abonnement possede une duree de connexion incluse
 - une offre d'abonnement peut etre active ou inactive
+- une offre d'abonnement possede un taux de TVA editable utilise par les factures
 - une offre inactive ne peut plus etre vendue
 - les abonnements vendus doivent conserver les informations de l'offre au moment de la vente
 - les abonnements achetes par un meme client sont cumulables
@@ -90,6 +92,7 @@ Permettre de definir des offres d'abonnement avec un prix et une duree de connex
 ### Parametres et comportements API
 - `GET /api/subscription-offers` accepte `term` et `status`
 - les DTO d'entree et de sortie exposent `name`, `price`, `includedMinutes` et `status`
+- les DTO d'entree et de sortie exposent aussi `vatRatePercent`
 - les routes d'ecriture exigent un bearer token et restituent l'offre courante apres traitement
 - les erreurs metier exposees par les routes d'ecriture suivent un contrat stable exploitable par le frontend
 
@@ -124,6 +127,7 @@ Permettre de definir des offres d'abonnement avec un prix et une duree de connex
 - l'utilisateur reste sur le meme ecran apres action avec retour immediat sur la liste mise a jour
 - les messages d'erreur et de succes restent visibles dans la barre d'actions, a droite des boutons generaux
 - la duree incluse est saisie et affichee en minutes pour rester coherente avec l'API
+- la TVA est visible et editable depuis la liste et les modales avec une valeur par defaut de `20%`
 - les ecrans qui vendent ou resumment un abonnement doivent rappeler que les abonnements se cumulent
 - les ecrans qui consomment les offres actives dans des modales ou panneaux operationnels doivent relire ces offres a l'ouverture pour prendre en compte les modifications recentes
 - `Precedent` et `Suivant` n'apparaissent que si plusieurs pages existent
@@ -131,6 +135,7 @@ Permettre de definir des offres d'abonnement avec un prix et une duree de connex
 ## Criteres d'acceptation
 
 - un abonnement peut etre cree avec un prix et une duree
+- un abonnement peut etre cree ou modifie avec un taux de TVA
 - un abonnement inactif ne peut plus etre vendu
 - la liste affiche le prix et la duree
 - les offres sont triables et filtrables

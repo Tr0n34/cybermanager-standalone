@@ -63,6 +63,7 @@ Schema attendu :
 - verifier que les actions principales de la modale restent claires et compactes
 - verifier que le formulaire modal utilise un layout deux colonnes desktop `label / champ`
 - verifier que les `input`, `select` et controles de la modale reutilisent bien le style standard du projet
+- verifier qu'un stepper `- / +` n'est pas ajoute inutilement quand une simple saisie numerique suffit
 - verifier qu'une modale CRUD n'affiche pas de bouton `Annuler` duplique en haut et en bas quand l'action basse suffit
 - verifier que le layout modal repasse en une colonne sur mobile
 

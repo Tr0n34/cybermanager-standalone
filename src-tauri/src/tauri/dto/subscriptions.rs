@@ -6,6 +6,7 @@ pub struct CreateSubscriptionOfferCommandDto {
     pub name: String,
     pub price_cents: u64,
     pub included_minutes: u32,
+    pub vat_rate_percent: u32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -15,6 +16,7 @@ pub struct UpdateSubscriptionOfferCommandDto {
     pub name: String,
     pub price_cents: u64,
     pub included_minutes: u32,
+    pub vat_rate_percent: u32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -31,5 +33,6 @@ pub struct SubscriptionOfferDto {
     pub name: String,
     pub price_cents: u64,
     pub included_minutes: u32,
+    pub vat_rate_percent: u32,
     pub status: String,
 }

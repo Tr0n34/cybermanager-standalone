@@ -4,6 +4,7 @@ pub struct CreateSaleCommand {
     pub customer_name: String,
     pub sale_type: String,
     pub label: String,
+    pub quantity: u32,
     pub amount_cents: u64,
     pub create_debt: bool,
 }
@@ -32,6 +33,7 @@ pub struct PricingRuleInput {
     pub minutes: u32,
     pub duration_minutes: u32,
     pub price_cents: u64,
+    pub vat_rate_percent: u32,
 }
 
 #[derive(Clone, Debug)]

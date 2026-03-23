@@ -23,8 +23,13 @@ WHERE total_ht_cents = 0;
 
 ALTER TABLE cm_invoice_lines
     ADD COLUMN IF NOT EXISTS unit_price_ht_cents BIGINT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS vat_rate_percent INTEGER NOT NULL DEFAULT 20,
     ADD COLUMN IF NOT EXISTS vat_cents BIGINT NOT NULL DEFAULT 0;
 
 UPDATE cm_invoice_lines
 SET unit_price_ht_cents = unit_price_cents
 WHERE unit_price_ht_cents = 0;
+
+UPDATE cm_invoice_lines
+SET vat_rate_percent = 20
+WHERE vat_rate_percent < 0 OR vat_rate_percent > 100;

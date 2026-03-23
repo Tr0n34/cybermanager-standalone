@@ -2,6 +2,9 @@
 pub struct ProductId(pub u64);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ProductTypeId(pub u64);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProductStatus {
     Active,
     Disabled,
@@ -25,10 +28,75 @@ impl ProductStatus {
 }
 
 #[derive(Clone, Debug)]
+pub struct ProductType {
+    id: ProductTypeId,
+    name: String,
+    vat_rate_percent: f64,
+}
+
+impl ProductType {
+    pub fn create(
+        id: ProductTypeId,
+        name: impl Into<String>,
+        vat_rate_percent: f64,
+    ) -> Result<Self, String> {
+        let name = name.into().trim().to_string();
+
+        if name.is_empty() {
+            return Err("Le nom du type produit est requis.".to_string());
+        }
+
+        if !vat_rate_percent.is_finite() || !(0.0..=100.0).contains(&vat_rate_percent) {
+            return Err("La TVA du type produit doit etre comprise entre 0 et 100%.".to_string());
+        }
+
+        Ok(Self {
+            id,
+            name,
+            vat_rate_percent,
+        })
+    }
+
+    pub fn update(
+        &mut self,
+        name: impl Into<String>,
+        vat_rate_percent: f64,
+    ) -> Result<(), String> {
+        let name = name.into().trim().to_string();
+
+        if name.is_empty() {
+            return Err("Le nom du type produit est requis.".to_string());
+        }
+
+        if !vat_rate_percent.is_finite() || !(0.0..=100.0).contains(&vat_rate_percent) {
+            return Err("La TVA du type produit doit etre comprise entre 0 et 100%.".to_string());
+        }
+
+        self.name = name;
+        self.vat_rate_percent = vat_rate_percent;
+
+        Ok(())
+    }
+
+    pub fn id(&self) -> ProductTypeId {
+        self.id
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn vat_rate_percent(&self) -> f64 {
+        self.vat_rate_percent
+    }
+}
+
+#[derive(Clone, Debug)]
 pub struct Product {
     id: ProductId,
     name: String,
     category: String,
+    product_type_id: ProductTypeId,
     price_cents: u64,
     status: ProductStatus,
 }
@@ -38,6 +106,7 @@ impl Product {
         id: ProductId,
         name: impl Into<String>,
         category: impl Into<String>,
+        product_type_id: ProductTypeId,
         price_cents: u64,
     ) -> Result<Self, String> {
         let name = name.into().trim().to_string();
@@ -59,6 +128,7 @@ impl Product {
             id,
             name,
             category,
+            product_type_id,
             price_cents,
             status: ProductStatus::Active,
         })
@@ -68,6 +138,7 @@ impl Product {
         &mut self,
         name: impl Into<String>,
         category: impl Into<String>,
+        product_type_id: ProductTypeId,
         price_cents: u64,
     ) -> Result<(), String> {
         let name = name.into().trim().to_string();
@@ -87,6 +158,7 @@ impl Product {
 
         self.name = name;
         self.category = category;
+        self.product_type_id = product_type_id;
         self.price_cents = price_cents;
 
         Ok(())
@@ -110,6 +182,10 @@ impl Product {
 
     pub fn category(&self) -> &str {
         &self.category
+    }
+
+    pub fn product_type_id(&self) -> ProductTypeId {
+        self.product_type_id
     }
 
     pub fn price_cents(&self) -> u64 {

@@ -44,6 +44,7 @@ La tarification du temps de connexion doit reposer sur une grille configurable d
 ## Regles metier
 
 - une vente peut contenir un ou plusieurs produits
+- chaque ligne produit conserve une quantite strictement positive
 - une vente peut contenir un abonnement
 - une vente peut contenir un achat de temps de connexion
 - l'achat d'un abonnement ajoute son credit au credit deja disponible
@@ -137,6 +138,8 @@ La tarification du temps de connexion doit reposer sur une grille configurable d
 - l'historique du jour peut etre filtre par type de vente ou par article vendu
 - les types de vente affiches dans l'UI sont libelles en francais
 - la vente produit impose une selection effective du produit dans le formulaire
+- lors d'une vente produit, l'utilisateur peut selectionner explicitement la quantite du produit
+- le controle de quantite d'une ligne produit affiche un bouton `-`, la quantite courante, puis un bouton `+` pour augmenter la quantite
 - chaque formulaire de vente propose une case a cocher `Creer une dette au lieu d'encaisser`
 - le formulaire de vente d'abonnement rappelle que les abonnements se cumulent
 - les actions `Filtres`, `Configurer les tarifs` et `Nouvelle vente` sont regroupees sous le titre de l'ecran
@@ -152,6 +155,8 @@ La tarification du temps de connexion doit reposer sur une grille configurable d
 ## Criteres d'acceptation
 
 - un employe peut vendre un produit
+- un employe peut choisir la quantite de chaque produit vendu avant validation
+- le formulaire de vente produit permet d'augmenter une quantite avec un bouton `+` visible a cote du bouton `-`
 - un employe peut vendre un abonnement
 - un employe peut vendre du temps de connexion
 - le prix applique est correctement calcule et enregistre

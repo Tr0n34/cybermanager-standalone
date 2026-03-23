@@ -40,12 +40,13 @@ impl SubscriptionOfferRepository for PostgresSubscriptionOfferRepository {
         client
             .execute(
                 "
-                INSERT INTO cybermanager.cm_subscription_offers (id, name, price_cents, included_minutes, status)
-                VALUES ($1, $2, $3, $4, $5)
+                INSERT INTO cybermanager.cm_subscription_offers (id, name, price_cents, included_minutes, vat_rate_percent, status)
+                VALUES ($1, $2, $3, $4, $5, $6)
                 ON CONFLICT (id) DO UPDATE
                 SET name = EXCLUDED.name,
                     price_cents = EXCLUDED.price_cents,
                     included_minutes = EXCLUDED.included_minutes,
+                    vat_rate_percent = EXCLUDED.vat_rate_percent,
                     status = EXCLUDED.status
                 ",
                 &[
@@ -53,6 +54,7 @@ impl SubscriptionOfferRepository for PostgresSubscriptionOfferRepository {
                     &offer.name(),
                     &(offer.price_cents() as i64),
                     &(offer.included_minutes() as i32),
+                    &(offer.vat_rate_percent() as i32),
                     &offer.status().as_str(),
                 ],
             )
@@ -65,7 +67,7 @@ impl SubscriptionOfferRepository for PostgresSubscriptionOfferRepository {
         let row = client
             .query_opt(
                 "
-                SELECT id, name, price_cents, included_minutes, status
+                SELECT id, name, price_cents, included_minutes, vat_rate_percent, status
                 FROM cybermanager.cm_subscription_offers
                 WHERE id = $1
                 ",
@@ -80,7 +82,7 @@ impl SubscriptionOfferRepository for PostgresSubscriptionOfferRepository {
         let row = client
             .query_opt(
                 "
-                SELECT id, name, price_cents, included_minutes, status
+                SELECT id, name, price_cents, included_minutes, vat_rate_percent, status
                 FROM cybermanager.cm_subscription_offers
                 WHERE LOWER(name) = LOWER($1)
                 ",
@@ -102,7 +104,7 @@ impl SubscriptionOfferRepository for PostgresSubscriptionOfferRepository {
         let rows = client
             .query(
                 "
-                SELECT id, name, price_cents, included_minutes, status
+                SELECT id, name, price_cents, included_minutes, vat_rate_percent, status
                 FROM cybermanager.cm_subscription_offers
                 WHERE ($1::text IS NULL OR LOWER(name) LIKE '%' || $1 || '%')
                   AND ($2::text IS NULL OR status = $2)
@@ -131,11 +133,18 @@ fn map_subscription_row(row: Row) -> Result<SubscriptionOffer, DomainError> {
     let name = row.get::<_, String>("name");
     let price_cents = row.get::<_, i64>("price_cents") as u64;
     let included_minutes = row.get::<_, i32>("included_minutes") as u32;
+    let vat_rate_percent = row.get::<_, i32>("vat_rate_percent") as u32;
     let status = SubscriptionOfferStatus::parse(&row.get::<_, String>("status"))
         .map_err(|error| DomainError::validation(error.to_string()))?;
 
     let mut offer =
-        SubscriptionOffer::create(SubscriptionOfferId(id), name, price_cents, included_minutes)
+        SubscriptionOffer::create(
+            SubscriptionOfferId(id),
+            name,
+            price_cents,
+            included_minutes,
+            vat_rate_percent,
+        )
             .map_err(|error| DomainError::validation(error.to_string()))?;
     if status == SubscriptionOfferStatus::Disabled {
         offer.disable();
@@ -149,17 +158,24 @@ mod tests {
     use crate::infrastructure::configuration::AppConfig;
     use crate::domain::model::subscriptions::SubscriptionOffer;
     use crate::domain::port::subscriptions::SubscriptionOfferRepository;
+    use crate::infrastructure::postgres::migrations::run_startup_migrations;
 
     #[test]
     fn persists_subscription_roundtrip_in_postgres() {
         let database_url = AppConfig::from_environment()
             .database_url
             .expect("database url");
+        run_startup_migrations(&database_url).expect("run migrations");
         let mut repository =
             PostgresSubscriptionOfferRepository::new(&database_url).expect("postgres repo");
-        let offer =
-            SubscriptionOffer::create(repository.next_id().expect("next subscription id"), "Pack test pg", 1234, 90)
-                .expect("offer");
+        let offer = SubscriptionOffer::create(
+            repository.next_id().expect("next subscription id"),
+            "Pack test pg",
+            1234,
+            90,
+            20,
+        )
+        .expect("offer");
         let id = offer.id();
 
         repository.save(offer).expect("save offer");
@@ -168,6 +184,7 @@ mod tests {
         assert_eq!(loaded.name(), "Pack test pg");
         assert_eq!(loaded.price_cents(), 1234);
         assert_eq!(loaded.included_minutes(), 90);
+        assert_eq!(loaded.vat_rate_percent(), 20);
 
         assert!(repository.delete(id).expect("delete offer"));
     }

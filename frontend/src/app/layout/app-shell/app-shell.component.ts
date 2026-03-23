@@ -27,6 +27,7 @@ export class AppShellComponent {
       label: 'Gestion des tarifs',
       links: [
         { label: 'Produits', route: '/products' },
+        { label: 'Types de produits', route: '/product-types' },
         { label: 'Abonnements', route: '/subscriptions' },
         { label: 'Tarifs de connexion', route: '/sales' },
       ],

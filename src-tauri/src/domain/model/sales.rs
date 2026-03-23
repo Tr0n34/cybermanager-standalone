@@ -5,6 +5,7 @@ pub struct PricingRule {
     pub minutes: u32,
     pub duration_minutes: u32,
     pub price_cents: u64,
+    pub vat_rate_percent: u32,
 }
 
 #[derive(Clone, Debug)]
@@ -14,6 +15,7 @@ pub struct SaleRecord {
     pub customer_name: String,
     pub sale_type: String,
     pub label: String,
+    pub quantity: u32,
     pub amount_cents: u64,
     pub created_at: String,
     pub debt_created: bool,
@@ -80,6 +82,7 @@ mod tests {
             minutes: duration_minutes % 60,
             duration_minutes,
             price_cents,
+            vat_rate_percent: 20,
         }
     }
 

@@ -27,6 +27,7 @@
           <th>Client</th>
           <th>Type</th>
           <th>Article</th>
+          <th>Qté</th>
           <th>Montant</th>
         </tr>
       </thead>
@@ -36,6 +37,7 @@
             <td>{{ sale.customerName }}</td>
             <td>{{ sale.saleType }}</td>
             <td>{{ sale.label }}</td>
+            <td>{{ sale.quantity }}</td>
             <td>{{ money(sale.amountCents) }}</td>
           </tr>
         }

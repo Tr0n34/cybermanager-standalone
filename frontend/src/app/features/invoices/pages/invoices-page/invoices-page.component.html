@@ -93,7 +93,10 @@
     @if (hasSelectedInvoice()) {
       <aside class="panel side">
         <section>
-          <h2>Detail</h2>
+          <div class="page-actions">
+            <h2>Detail</h2>
+            <button type="button" class="secondary" (click)="closeSelectedInvoice()">Fermer</button>
+          </div>
           <p>{{ selectedInvoice()!.number }} - {{ selectedInvoice()!.status }}</p>
           <div class="invoice-parties">
             <article class="invoice-party">
@@ -117,7 +120,10 @@
               <li>
                 <div>
                   <strong>{{ line.label }}</strong>
-                  <small>Qte {{ line.quantity }} - HT {{ money(line.totalHtCents) }} - TVA {{ money(line.vatCents) }}</small>
+                  <small>
+                    Qte {{ line.quantity }} - HT {{ money(line.totalHtCents) }} - TVA {{ money(line.vatCents) }}
+                    ({{ line.vatRatePercent }}%)
+                  </small>
                 </div>
                 <span>{{ money(line.totalCents) }}</span>
               </li>
@@ -254,7 +260,8 @@
                   <ul class="preview-lines">
                     @for (purchase of selectedCustomerRecentPurchases(); track purchase.label + purchase.occurredAt) {
                       <li>
-                        <span>{{ purchase.label }}</span>
+                        <span class="preview-lines__label">{{ purchase.label }}</span>
+                        <span class="preview-lines__date">{{ purchase.occurredAt }}</span>
                         <strong>{{ money(purchase.amountCents) }}</strong>
                       </li>
                     }
@@ -275,14 +282,14 @@
               @for (line of draftLines(); track line.id) {
                 <div class="invoice-line-row">
                   <label class="invoice-line-row__product">
-                    <span>Produit</span>
+                    <span>Produit / service / forfait</span>
                     <select
-                      [value]="line.productId ?? ''"
-                      (change)="updateDraftLineProduct(line.id, +$any($event.target).value)"
+                      [value]="catalogValue(line)"
+                      (change)="updateDraftLineSource(line.id, $any($event.target).value)"
                     >
-                      <option value="">Choisir un produit</option>
-                      @for (product of availableProducts(); track product.id) {
-                        <option [value]="product.id">{{ product.name }} - {{ money(product.priceCents) }}</option>
+                      <option value="">Choisir un produit, service ou forfait</option>
+                      @for (item of availableCatalogItems(); track item.kind + ':' + item.id) {
+                        <option [value]="item.kind + ':' + item.id">{{ catalogLabel(item) }}</option>
                       }
                     </select>
                   </label>
@@ -307,15 +314,20 @@
                     />
                   </label>
                   <label class="invoice-line-row__price">
-                    <span>TVA (EUR)</span>
+                    <span>TVA (%)</span>
                     <input
                       type="number"
                       min="0"
-                      step="0.01"
-                      [value]="centsToEuroAmount(line.vatCents)"
-                      (input)="updateDraftLineVat(line.id, +$any($event.target).value)"
+                      max="100"
+                      step="1"
+                      [value]="line.vatRatePercent"
+                      (input)="updateDraftLineVatRate(line.id, +$any($event.target).value)"
                     />
                   </label>
+                  <div class="invoice-line-row__total">
+                    <span>Montant TVA</span>
+                    <strong>{{ money(lineVatCents(line)) }}</strong>
+                  </div>
                   <div class="invoice-line-row__total">
                     <span>Total TTC</span>
                     <strong>{{ money(lineTotalCents(line)) }}</strong>

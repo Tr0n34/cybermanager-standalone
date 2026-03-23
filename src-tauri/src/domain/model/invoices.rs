@@ -20,6 +20,7 @@ pub struct InvoiceLine {
     pub label: String,
     pub quantity: u32,
     pub unit_price_ht_cents: u64,
+    pub vat_rate_percent: f64,
     pub vat_cents: u64,
 }
 

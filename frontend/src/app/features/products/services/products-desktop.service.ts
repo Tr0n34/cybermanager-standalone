@@ -5,7 +5,13 @@ import {
   createDesktopBackendUnavailableError,
   createTransportError,
 } from '../../../core/services/transport-error';
-import { ProductFilters, ProductRecord, ProductUpsertPayload } from '../models/product-record';
+import {
+  ProductFilters,
+  ProductRecord,
+  ProductTypeRecord,
+  ProductTypeUpsertPayload,
+  ProductUpsertPayload,
+} from '../models/product-record';
 
 @Injectable({ providedIn: 'root' })
 export class ProductsDesktopService {
@@ -67,6 +73,56 @@ export class ProductsDesktopService {
     }
 
     await this.desktopBridgeService.invoke<void>('delete_product', { id });
+  }
+
+  async searchProductTypes(term = ''): Promise<ProductTypeRecord[]> {
+    if (!this.desktopBridgeService.isTauriAvailable) {
+      throw createDesktopBackendUnavailableError('la gestion des types de produits');
+    }
+
+    return this.desktopBridgeService.invoke<ProductTypeRecord[]>('search_product_types', {
+      query: { term: term.trim() || null },
+    });
+  }
+
+  async getProductTypeDetails(id: number): Promise<ProductTypeRecord> {
+    if (!this.desktopBridgeService.isTauriAvailable) {
+      throw createDesktopBackendUnavailableError('la gestion des types de produits');
+    }
+
+    return this.desktopBridgeService.invoke<ProductTypeRecord>('get_product_type_details', { id });
+  }
+
+  async createProductType(payload: ProductTypeUpsertPayload): Promise<ProductTypeRecord> {
+    if (!this.desktopBridgeService.isTauriAvailable) {
+      throw createDesktopBackendUnavailableError('la gestion des types de produits');
+    }
+
+    return this.desktopBridgeService.invoke<ProductTypeRecord>('create_product_type', {
+      command: payload,
+    });
+  }
+
+  async updateProductType(payload: ProductTypeUpsertPayload): Promise<ProductTypeRecord> {
+    if (!payload.id) {
+      throw createTransportError('VALIDATION_ERROR', 'Identifiant type produit manquant.', 400);
+    }
+
+    if (!this.desktopBridgeService.isTauriAvailable) {
+      throw createDesktopBackendUnavailableError('la gestion des types de produits');
+    }
+
+    return this.desktopBridgeService.invoke<ProductTypeRecord>('update_product_type', {
+      command: payload,
+    });
+  }
+
+  async deleteProductType(id: number): Promise<void> {
+    if (!this.desktopBridgeService.isTauriAvailable) {
+      throw createDesktopBackendUnavailableError('la gestion des types de produits');
+    }
+
+    await this.desktopBridgeService.invoke<void>('delete_product_type', { id });
   }
 
   private async toggleStatus(

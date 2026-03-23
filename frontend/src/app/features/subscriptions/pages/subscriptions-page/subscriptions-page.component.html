@@ -64,6 +64,7 @@
               <th>Libelle</th>
               <th>Prix</th>
               <th>Duree incluse</th>
+              <th>TVA</th>
               <th>Statut</th>
               <th>Actions</th>
             </tr>
@@ -74,6 +75,7 @@
                 <td>{{ offer.name }}</td>
                 <td>{{ moneyLabel(offer.priceCents) }}</td>
                 <td>{{ durationLabel(offer.includedMinutes) }}</td>
+                <td>{{ offer.vatRatePercent }}%</td>
                 <td>
                   <span class="subscriptions-page__status" [attr.data-status]="offer.status">
                     {{ offer.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
@@ -146,6 +148,11 @@
             <input formControlName="includedMinutes" type="number" min="1" step="1" />
           </label>
 
+          <label class="subscriptions-page__modal-field">
+            <span>TVA (%)</span>
+            <input formControlName="vatRatePercent" type="number" min="0" max="100" step="1" />
+          </label>
+
           <div class="subscriptions-page__panel-actions subscriptions-page__panel-actions--modal">
             <button type="button" class="subscriptions-page__secondary" (click)="closeCreateModal()">
               Annuler
@@ -183,6 +190,11 @@
           <label class="subscriptions-page__modal-field">
             <span>Duree incluse en minutes</span>
             <input formControlName="includedMinutes" type="number" min="1" step="1" />
+          </label>
+
+          <label class="subscriptions-page__modal-field">
+            <span>TVA (%)</span>
+            <input formControlName="vatRatePercent" type="number" min="0" max="100" step="1" />
           </label>
 
           <div class="subscriptions-page__panel-actions subscriptions-page__panel-actions--modal subscriptions-page__panel-actions--between">

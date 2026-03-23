@@ -28,7 +28,7 @@ impl SalesRepository for PostgresSalesRepository {
         let rows = client
             .query(
                 "
-                SELECT id, hours, minutes, duration_minutes, price_cents
+                SELECT id, hours, minutes, duration_minutes, price_cents, vat_rate_percent
                 FROM cybermanager.cm_connection_pricing
                 ORDER BY duration_minutes ASC
                 ",
@@ -43,6 +43,7 @@ impl SalesRepository for PostgresSalesRepository {
                 minutes: row.get::<_, i32>("minutes") as u32,
                 duration_minutes: row.get::<_, i32>("duration_minutes") as u32,
                 price_cents: row.get::<_, i64>("price_cents") as u64,
+                vat_rate_percent: row.get::<_, i32>("vat_rate_percent") as u32,
             })
             .collect())
     }
@@ -61,8 +62,8 @@ impl SalesRepository for PostgresSalesRepository {
                 .execute(
                     "
                     INSERT INTO cybermanager.cm_connection_pricing
-                        (id, hours, minutes, duration_minutes, price_cents)
-                    VALUES ($1, $2, $3, $4, $5)
+                        (id, hours, minutes, duration_minutes, price_cents, vat_rate_percent)
+                    VALUES ($1, $2, $3, $4, $5, $6)
                     ",
                     &[
                         &(rule.id as i64),
@@ -70,6 +71,7 @@ impl SalesRepository for PostgresSalesRepository {
                         &(rule.minutes as i32),
                         &(rule.duration_minutes as i32),
                         &(rule.price_cents as i64),
+                        &(rule.vat_rate_percent as i32),
                     ],
                 )
                 .map_err(|error| map_query_error("insert pricing", error))?;
@@ -91,7 +93,7 @@ impl SalesRepository for PostgresSalesRepository {
         let rows = client
             .query(
                 "
-                SELECT id, session_id, customer_name, sale_type, label, amount_cents, created_on, debt_created
+                SELECT id, session_id, customer_name, sale_type, label, quantity, amount_cents, created_on, debt_created
                 FROM cybermanager.cm_sales
                 WHERE created_on = $1
                   AND ($2::text IS NULL OR LOWER(customer_name) LIKE '%' || $2 || '%' OR LOWER(label) LIKE '%' || $2 || '%')
@@ -109,6 +111,7 @@ impl SalesRepository for PostgresSalesRepository {
                 customer_name: row.get("customer_name"),
                 sale_type: row.get("sale_type"),
                 label: row.get("label"),
+                quantity: row.get::<_, i32>("quantity") as u32,
                 amount_cents: row.get::<_, i64>("amount_cents") as u64,
                 created_at: row.get::<_, NaiveDate>("created_on").format("%Y-%m-%d").to_string(),
                 debt_created: row.get("debt_created"),
@@ -124,8 +127,8 @@ impl SalesRepository for PostgresSalesRepository {
             .execute(
                 "
                 INSERT INTO cybermanager.cm_sales
-                    (id, session_id, customer_name, sale_type, label, amount_cents, created_on, debt_created)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                    (id, session_id, customer_name, sale_type, label, quantity, amount_cents, created_on, debt_created)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                 ",
                 &[
                     &(sale.id as i64),
@@ -133,6 +136,7 @@ impl SalesRepository for PostgresSalesRepository {
                     &sale.customer_name,
                     &sale.sale_type,
                     &sale.label,
+                    &(sale.quantity as i32),
                     &(sale.amount_cents as i64),
                     &created_on,
                     &sale.debt_created,
@@ -147,7 +151,7 @@ impl SalesRepository for PostgresSalesRepository {
         Ok(client
             .query_opt(
                 "
-                SELECT id, session_id, customer_name, sale_type, label, amount_cents, created_on, debt_created
+                SELECT id, session_id, customer_name, sale_type, label, quantity, amount_cents, created_on, debt_created
                 FROM cybermanager.cm_sales
                 WHERE id = $1
                 ",
@@ -160,6 +164,7 @@ impl SalesRepository for PostgresSalesRepository {
                 customer_name: row.get("customer_name"),
                 sale_type: row.get("sale_type"),
                 label: row.get("label"),
+                quantity: row.get::<_, i32>("quantity") as u32,
                 amount_cents: row.get::<_, i64>("amount_cents") as u64,
                 created_at: row.get::<_, NaiveDate>("created_on").format("%Y-%m-%d").to_string(),
                 debt_created: row.get("debt_created"),
@@ -186,7 +191,7 @@ impl SalesRepository for PostgresSalesRepository {
                 UPDATE cybermanager.cm_sales
                 SET debt_created = $2
                 WHERE id = $1
-                RETURNING id, session_id, customer_name, sale_type, label, amount_cents, created_on, debt_created
+                RETURNING id, session_id, customer_name, sale_type, label, quantity, amount_cents, created_on, debt_created
                 ",
                 &[&(sale_id as i64), &debt_created],
             )
@@ -202,6 +207,7 @@ impl SalesRepository for PostgresSalesRepository {
             customer_name: row.get("customer_name"),
             sale_type: row.get("sale_type"),
             label: row.get("label"),
+            quantity: row.get::<_, i32>("quantity") as u32,
             amount_cents: row.get::<_, i64>("amount_cents") as u64,
             created_at: row.get::<_, NaiveDate>("created_on").format("%Y-%m-%d").to_string(),
             debt_created: row.get("debt_created"),
@@ -396,6 +402,7 @@ mod tests {
             customer_name: "Client vente pg".to_string(),
             sale_type: "PRODUCT".to_string(),
             label: "Produit test".to_string(),
+            quantity: 1,
             amount_cents: 333,
             created_at: chrono::Local::now().format("%Y-%m-%d").to_string(),
             debt_created: false,

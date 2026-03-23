@@ -90,9 +90,11 @@ Permettre la production et la gestion complete des factures PDF depuis `Sessions
 - depuis `Sessions`, l'utilisateur peut regler et telecharger la facture PDF dans la meme action
 - depuis `Factures`, l'utilisateur peut ouvrir le panneau de creation manuelle avec le bouton d'action principal
 - l'ecran `Factures` conserve le standard frontend : bouton `Filtres`, bloc repliable, pagination dans le cadre `Resultats`
-- le detail d'une facture affiche son statut et ses lignes
+- le detail d'une facture affiche son statut et ses lignes uniquement apres clic sur une ligne de facture
+- le detail d'une facture peut etre referme avec un bouton `Fermer` en haut a droite du panneau
 - l'annulation met a jour le detail et la liste sans supprimer la facture
 - la reedition ouvre de nouveau le PDF de la facture selectionnee avec le lecteur PDF par defaut du poste
+- apres creation manuelle d'une facture, la liste est rechargee et la ligne apparait sans ouverture automatique du detail
 
 ## Criteres d'acceptation
 
@@ -101,3 +103,4 @@ Permettre la production et la gestion complete des factures PDF depuis `Sessions
 - l'utilisateur peut annuler une facture depuis `Factures`
 - l'utilisateur peut reediter une facture PDF depuis `Factures`
 - les factures apparaissent dans la liste avec leur statut a jour
+- apres creation manuelle d'une facture, l'utilisateur voit la nouvelle ligne dans la liste sans ouverture automatique du detail

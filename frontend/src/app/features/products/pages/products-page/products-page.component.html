@@ -3,7 +3,7 @@
     <div>
       <p class="products-page__eyebrow">product</p>
       <h1>Catalogue produits</h1>
-      <p>Gestion compacte du catalogue vendable avec filtres standards, activation et panneau lateral.</p>
+      <p>Gestion compacte du catalogue vendable avec type de produit, TVA associee et activation.</p>
     </div>
 
     <div class="products-page__actions">
@@ -28,13 +28,12 @@
       </label>
 
       <label>
-        <span>Categorie</span>
-        <select formControlName="category" (change)="onFiltersChanged()">
-          <option value="">Toutes</option>
-          <option value="Boissons">Boissons</option>
-          <option value="Snacks">Snacks</option>
-          <option value="Services">Services</option>
-          <option value="Accessoires">Accessoires</option>
+        <span>Type de produit</span>
+        <select formControlName="productTypeId" (change)="onFiltersChanged()">
+          <option [ngValue]="null">Tous</option>
+          @for (productType of productTypes(); track productType.id) {
+            <option [ngValue]="productType.id">{{ productType.name }}</option>
+          }
         </select>
       </label>
 
@@ -69,7 +68,7 @@
           <thead>
             <tr>
               <th>Nom</th>
-              <th>Categorie</th>
+              <th>Type</th>
               <th>Prix</th>
               <th>Statut</th>
               <th>Actions</th>
@@ -82,7 +81,7 @@
                 (click)="openEdition(product.id)"
               >
                 <td>{{ product.name }}</td>
-                <td>{{ product.category }}</td>
+                <td>{{ product.productTypeName }} ({{ product.vatRatePercent }}%)</td>
                 <td>{{ priceLabel(product.priceCents) }}</td>
                 <td>
                   <span class="products-page__status" [attr.data-status]="product.status">
@@ -147,12 +146,12 @@
           </label>
 
           <label class="products-page__modal-field">
-            <span>Categorie</span>
-            <select formControlName="category">
-              <option value="Boissons">Boissons</option>
-              <option value="Snacks">Snacks</option>
-              <option value="Services">Services</option>
-              <option value="Accessoires">Accessoires</option>
+            <span>Type de produit</span>
+            <select formControlName="productTypeId">
+              <option [ngValue]="null">Choisir un type</option>
+              @for (productType of productTypes(); track productType.id) {
+                <option [ngValue]="productType.id">{{ productType.name }} - TVA {{ productType.vatRatePercent }}%</option>
+              }
             </select>
           </label>
 
@@ -189,12 +188,12 @@
           </label>
 
           <label class="products-page__modal-field">
-            <span>Categorie</span>
-            <select formControlName="category">
-              <option value="Boissons">Boissons</option>
-              <option value="Snacks">Snacks</option>
-              <option value="Services">Services</option>
-              <option value="Accessoires">Accessoires</option>
+            <span>Type de produit</span>
+            <select formControlName="productTypeId">
+              <option [ngValue]="null">Choisir un type</option>
+              @for (productType of productTypes(); track productType.id) {
+                <option [ngValue]="productType.id">{{ productType.name }} - TVA {{ productType.vatRatePercent }}%</option>
+              }
             </select>
           </label>
 

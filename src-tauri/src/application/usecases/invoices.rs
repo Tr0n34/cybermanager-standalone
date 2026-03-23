@@ -163,14 +163,22 @@ fn to_invoice_line(command: CreateManualInvoiceLineCommand) -> Result<InvoiceLin
     if command.quantity == 0 {
         return Err(ApplicationError::validation("Chaque ligne de facture doit avoir une quantite strictement positive."));
     }
-    if command.unit_price_ht_cents == 0 && command.vat_cents == 0 {
-        return Err(ApplicationError::validation("Chaque ligne de facture doit avoir un montant HT ou TVA."));
+    if command.unit_price_ht_cents == 0 {
+        return Err(ApplicationError::validation("Chaque ligne de facture doit avoir un montant HT strictement positif."));
     }
+    if !command.vat_rate_percent.is_finite() || !(0.0..=100.0).contains(&command.vat_rate_percent) {
+        return Err(ApplicationError::validation("La TVA de chaque ligne doit etre comprise entre 0 et 100%."));
+    }
+    let total_ht_cents = command
+        .unit_price_ht_cents
+        .saturating_mul(u64::from(command.quantity));
+    let vat_cents = ((total_ht_cents as f64) * command.vat_rate_percent / 100.0).round() as u64;
 
     Ok(InvoiceLine {
         label,
         quantity: command.quantity,
         unit_price_ht_cents: command.unit_price_ht_cents,
-        vat_cents: command.vat_cents,
+        vat_rate_percent: command.vat_rate_percent,
+        vat_cents,
     })
 }

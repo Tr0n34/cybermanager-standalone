@@ -6,6 +6,7 @@
     "frontend"
   ],
   "scripts": {
+    "install:prerequisites": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\Install-Prerequisites.ps1",
     "dev:web": "npm --workspace frontend run start -- --host 127.0.0.1 --port 1420",
     "build:web": "npm --workspace frontend run build",
     "test:web": "npm --workspace frontend run test -- --watch=false",

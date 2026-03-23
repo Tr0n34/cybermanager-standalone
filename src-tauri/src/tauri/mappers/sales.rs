@@ -24,6 +24,7 @@ pub fn to_create_sale_command(dto: CreateSaleCommandDto) -> CreateSaleCommand {
         customer_name: dto.customer_name,
         sale_type: dto.sale_type,
         label: dto.label,
+        quantity: dto.quantity,
         amount_cents: dto.amount_cents,
         create_debt: dto.create_debt,
     }
@@ -55,6 +56,7 @@ pub fn to_replace_pricing_command(dto: ReplacePricingCommandDto) -> ReplacePrici
             minutes: rule.minutes,
             duration_minutes: rule.duration_minutes,
             price_cents: rule.price_cents,
+            vat_rate_percent: rule.vat_rate_percent,
         }).collect(),
     }
 }
@@ -66,6 +68,7 @@ pub fn to_pricing_rule_dto(view: PricingRuleView) -> PricingRuleDto {
         minutes: view.minutes,
         duration_minutes: view.duration_minutes,
         price_cents: view.price_cents,
+        vat_rate_percent: view.vat_rate_percent,
     }
 }
 
@@ -76,6 +79,7 @@ pub fn to_sale_dto(view: SaleView) -> SaleDto {
         customer_name: view.customer_name,
         sale_type: view.sale_type,
         label: view.label,
+        quantity: view.quantity,
         amount_cents: view.amount_cents,
         created_at: view.created_at,
         debt_created: view.debt_created,

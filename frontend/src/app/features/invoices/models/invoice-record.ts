@@ -20,6 +20,7 @@ export interface InvoiceLineRecord {
   label: string;
   quantity: number;
   unitPriceHtCents: number;
+  vatRatePercent: number;
   vatCents: number;
   totalHtCents: number;
   totalCents: number;
@@ -42,11 +43,20 @@ export interface InvoiceRecipientRecord {
 
 export interface InvoiceDraftLineRecord {
   id: number;
-  productId: number | null;
+  sourceKind: 'PRODUCT' | 'SUBSCRIPTION' | 'CONNECTION';
+  sourceId: number | null;
   label: string;
   quantity: number;
   unitPriceHtCents: number;
-  vatCents: number;
+  vatRatePercent: number;
+}
+
+export interface InvoiceCatalogItemRecord {
+  kind: InvoiceDraftLineRecord['sourceKind'];
+  id: number;
+  label: string;
+  unitPriceHtCents: number;
+  vatRatePercent: number;
 }
 
 export interface InvoiceFilters {

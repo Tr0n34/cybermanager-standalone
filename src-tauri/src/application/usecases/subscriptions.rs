@@ -27,6 +27,7 @@ impl CreateSubscriptionOfferUseCase {
             command.name,
             command.price_cents,
             command.included_minutes,
+            command.vat_rate_percent,
         )
         .map_err(ApplicationError::validation)?;
         repository.save(offer.clone()).map_err(ApplicationError::from)?;
@@ -44,7 +45,12 @@ impl UpdateSubscriptionOfferUseCase {
             .map_err(ApplicationError::from)?
             .ok_or_else(|| ApplicationError::not_found("Offre d'abonnement introuvable."))?;
         offer
-            .update(command.name, command.price_cents, command.included_minutes)
+            .update(
+                command.name,
+                command.price_cents,
+                command.included_minutes,
+                command.vat_rate_percent,
+            )
             .map_err(ApplicationError::validation)?;
         repository.save(offer.clone()).map_err(ApplicationError::from)?;
         Ok(SubscriptionOfferView::from(offer))

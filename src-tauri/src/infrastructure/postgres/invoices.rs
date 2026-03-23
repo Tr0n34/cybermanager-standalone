@@ -173,8 +173,8 @@ impl InvoiceRepository for PostgresInvoiceRepository {
                 .execute(
                     "
                     INSERT INTO cybermanager.cm_invoice_lines
-                        (invoice_id, label, quantity, unit_price_cents, unit_price_ht_cents, vat_cents)
-                    VALUES ($1, $2, $3, $4, $5, $6)
+                        (invoice_id, label, quantity, unit_price_cents, unit_price_ht_cents, vat_rate_percent, vat_cents)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)
                     ",
                     &[
                         &(invoice.id as i64),
@@ -182,6 +182,7 @@ impl InvoiceRepository for PostgresInvoiceRepository {
                         &(line.quantity as i32),
                         &(line.unit_price_ht_cents as i64),
                         &(line.unit_price_ht_cents as i64),
+                        &line.vat_rate_percent,
                         &(line.vat_cents as i64),
                     ],
                 )
@@ -218,7 +219,7 @@ fn map_invoice_row(client: &mut Client, row: postgres::Row) -> Result<Invoice, D
     let lines = client
         .query(
             "
-            SELECT label, quantity, unit_price_ht_cents, vat_cents
+            SELECT label, quantity, unit_price_ht_cents, vat_rate_percent, vat_cents
             FROM cybermanager.cm_invoice_lines
             WHERE invoice_id = $1
             ORDER BY id ASC
@@ -231,6 +232,7 @@ fn map_invoice_row(client: &mut Client, row: postgres::Row) -> Result<Invoice, D
             label: entry.get("label"),
             quantity: entry.get::<_, i32>("quantity") as u32,
             unit_price_ht_cents: entry.get::<_, i64>("unit_price_ht_cents") as u64,
+            vat_rate_percent: entry.get::<_, f64>("vat_rate_percent"),
             vat_cents: entry.get::<_, i64>("vat_cents") as u64,
         })
         .collect();

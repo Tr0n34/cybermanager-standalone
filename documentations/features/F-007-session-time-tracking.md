@@ -139,6 +139,7 @@ Permettre de demarrer, suivre, convertir et terminer une session de connexion, a
 - chaque ligne d'achat du detail session garde la meme hauteur visuelle qu'il y ait une seule ligne ou une liste plus longue
 - les achats du jour et les dettes creees le jour meme sont affiches dans une chronologie unique
 - une dette issue d'une vente apparait sur la meme ligne que la vente correspondante, avec une icone rouge de non-paiement
+- les lignes en dette de meme nature peuvent etre regroupees visuellement avec une quantite cumulee
 - le resume du detail signale seulement la presence de dettes par une icone a droite
 - cliquer sur le nom d'un client dans `Sessions en cours` ouvre une modale de fiche client avec abonnement, credit, achats et dettes
 - dans cette modale client, seuls les `10` derniers achats sont affiches initialement, avec chargement progressif par paquets de `10`
@@ -152,6 +153,7 @@ Permettre de demarrer, suivre, convertir et terminer une session de connexion, a
 - les formulaires `Client`, `Abonne existant` et `Nouvel abonne` restent legerement en retrait dans leur cadre, sans champs colles aux bordures
 - les boutons `Demarrer la session` et `Creer et demarrer` sont centres dans le cadre de gauche
 - la zone `Commentaire` du detail de session s'enregistre automatiquement au blur sans bouton de validation dedie
+- cliquer n'importe ou sur la ligne de session hors controles interactifs doit ouvrir ou fermer le detail, y compris en fin de ligne apres la colonne `Poste`
 
 ## Criteres d'acceptation
 

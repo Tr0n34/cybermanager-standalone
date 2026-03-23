@@ -41,6 +41,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'product-types',
+        loadComponent: () =>
+          import('./features/products/pages/product-types-page/product-types-page.component').then(
+            (module) => module.ProductTypesPageComponent,
+          ),
+      },
+      {
         path: 'subscriptions',
         loadComponent: () =>
           import('./features/subscriptions/pages/subscriptions-page/subscriptions-page.component').then(

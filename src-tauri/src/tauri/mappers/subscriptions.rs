@@ -15,6 +15,7 @@ pub fn to_create_subscription_offer_command(
         name: dto.name,
         price_cents: dto.price_cents,
         included_minutes: dto.included_minutes,
+        vat_rate_percent: dto.vat_rate_percent,
     }
 }
 
@@ -26,6 +27,7 @@ pub fn to_update_subscription_offer_command(
         name: dto.name,
         price_cents: dto.price_cents,
         included_minutes: dto.included_minutes,
+        vat_rate_percent: dto.vat_rate_percent,
     }
 }
 
@@ -44,6 +46,7 @@ pub fn to_subscription_offer_dto(view: SubscriptionOfferView) -> SubscriptionOff
         name: view.name,
         price_cents: view.price_cents,
         included_minutes: view.included_minutes,
+        vat_rate_percent: view.vat_rate_percent,
         status: view.status,
     }
 }

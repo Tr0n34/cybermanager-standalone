@@ -25,6 +25,11 @@ interface StartCustomerSuggestion {
   remainingMinutes: number;
 }
 
+interface SessionDisplaySaleRecord extends SaleRecord {
+  sourceSaleIds: readonly number[];
+  unitPriceCents: number;
+}
+
 @Component({
   selector: 'app-sessions-page',
   imports: [ReactiveFormsModule],
@@ -76,6 +81,7 @@ export class SessionsPageComponent {
 
   protected readonly productSaleForm = this.formBuilder.group({
     productId: this.formBuilder.nonNullable.control(0),
+    quantity: this.formBuilder.nonNullable.control(1),
     createDebt: this.formBuilder.nonNullable.control(false),
   });
 
@@ -85,7 +91,9 @@ export class SessionsPageComponent {
   });
 
   protected readonly filteredCurrentSessions = computed(() => this.applyFilters(this.currentSessions()));
-  protected readonly sessionSales = computed(() => this.selectedSessionSales());
+  protected readonly sessionSales = computed<readonly SessionDisplaySaleRecord[]>(() =>
+    this.buildDisplaySales(this.selectedSessionSales()),
+  );
 
   protected readonly sessionDaySalesTotal = computed(() =>
     this.sessionSales()
@@ -241,7 +249,7 @@ export class SessionsPageComponent {
   protected async openProductModal(): Promise<void> {
     await this.reloadActiveCatalogs();
     const firstId = this.products()[0]?.id ?? 0;
-    this.productSaleForm.setValue({ productId: firstId, createDebt: false });
+    this.productSaleForm.setValue({ productId: firstId, quantity: 1, createDebt: false });
     this.productModalOpen.set(true);
   }
 
@@ -292,6 +300,7 @@ export class SessionsPageComponent {
 
     const value = this.productSaleForm.getRawValue();
     const product = this.products().find((entry) => entry.id === Number(value.productId));
+    const quantity = Math.max(1, Number(value.quantity) || 1);
     if (!product) {
       return;
     }
@@ -302,7 +311,8 @@ export class SessionsPageComponent {
         customerName: session.customerName,
         saleType: 'PRODUCT',
         label: product.name,
-        amountCents: product.priceCents,
+        quantity,
+        amountCents: product.priceCents * quantity,
         createDebt: value.createDebt,
       });
       this.addSaleLocally(this.normalizeCreatedSale(createdSale, session));
@@ -332,6 +342,7 @@ export class SessionsPageComponent {
         customerName: session.customerName,
         saleType: 'SUBSCRIPTION',
         label: offer.name,
+        quantity: 1,
         amountCents: offer.priceCents,
         createDebt: value.createDebt,
       });
@@ -344,33 +355,69 @@ export class SessionsPageComponent {
     }
   }
 
-  protected async toggleSaleDebt(sale: SaleRecord): Promise<void> {
+  protected async toggleSaleDebt(sale: SaleRecord | SessionDisplaySaleRecord): Promise<void> {
     const session = this.selectedSession();
     if (!session) {
       return;
     }
 
     try {
-      const updatedSale = await this.salesDesktopService.toggleSaleDebt(sale.id, !sale.debtCreated);
-      this.replaceSaleLocally(updatedSale);
-      this.message.set(updatedSale.debtCreated ? 'Ligne passee en dette.' : 'Ligne repassee en vente normale.');
+      const saleIds = 'sourceSaleIds' in sale ? sale.sourceSaleIds : [sale.id];
+      for (const saleId of saleIds) {
+        const updatedSale = await this.salesDesktopService.toggleSaleDebt(saleId, !sale.debtCreated);
+        this.replaceSaleLocally(updatedSale);
+      }
+      this.message.set(!sale.debtCreated ? 'Ligne passee en dette.' : 'Ligne repassee en vente normale.');
       void this.refreshSessionState(session.id);
     } catch (error) {
       this.message.set(this.readErrorMessage(error));
     }
   }
 
-  protected async removeSale(sale: SaleRecord): Promise<void> {
+  protected async removeSale(sale: SaleRecord | SessionDisplaySaleRecord): Promise<void> {
     const session = this.selectedSession();
     if (!session) {
       return;
     }
 
     try {
-      await this.salesDesktopService.deleteSale(sale.id);
-      this.removeSaleLocally(sale.id);
+      const saleIds = 'sourceSaleIds' in sale ? sale.sourceSaleIds : [sale.id];
+      for (const saleId of saleIds) {
+        await this.salesDesktopService.deleteSale(saleId);
+        this.removeSaleLocally(saleId);
+      }
       this.message.set('Ligne supprimee.');
       void this.refreshSessionState(session.id);
+    } catch (error) {
+      this.message.set(this.readErrorMessage(error));
+    }
+  }
+
+  protected canIncrementSale(sale: SessionDisplaySaleRecord): boolean {
+    return (sale.saleType === 'PRODUCT' && sale.sourceSaleIds.length === 1) || sale.saleType === 'SUBSCRIPTION';
+  }
+
+  protected async incrementSaleQuantity(sale: SessionDisplaySaleRecord): Promise<void> {
+    const session = this.selectedSession();
+    if (!session || !this.canIncrementSale(sale)) {
+      return;
+    }
+
+    try {
+      const createdSale = await this.salesDesktopService.createSale({
+        sessionId: session.id,
+        customerName: session.customerName,
+        saleType: sale.saleType,
+        label: sale.label,
+        quantity: 1,
+        amountCents: sale.unitPriceCents,
+        createDebt: sale.debtCreated,
+      });
+      if (sale.saleType === 'PRODUCT') {
+        await this.salesDesktopService.mergeSaleLines(createdSale.id, sale.id);
+      }
+      this.message.set('Quantite augmentee.');
+      await this.refreshSessionState(session.id);
     } catch (error) {
       this.message.set(this.readErrorMessage(error));
     }
@@ -523,12 +570,7 @@ export class SessionsPageComponent {
   }
 
   protected remainingCreditLabel(session: SessionRecord): string {
-    const remainingMinutes = this.remainingCreditMinutes(session);
-    if (remainingMinutes <= 0) {
-      return session.customerType === 'SUBSCRIBER' ? 'Epuisé' : 'Aucun';
-    }
-
-    return `${remainingMinutes} min`;
+    return this.formatDuration(Math.max(this.remainingCreditMinutes(session), 0) * 60);
   }
 
   protected liveAmountDue(session: SessionRecord): string {
@@ -968,5 +1010,46 @@ export class SessionsPageComponent {
       sessionId: sale.sessionId ?? session.id,
       customerName: sale.customerName || session.customerName,
     };
+  }
+
+  private buildDisplaySales(sales: readonly SaleRecord[]): readonly SessionDisplaySaleRecord[] {
+    const groupedDebtSales = new Map<string, SessionDisplaySaleRecord>();
+    const orderedSales: SessionDisplaySaleRecord[] = [];
+
+    for (const sale of sales) {
+      const unitPriceCents =
+        sale.quantity > 0 ? Math.round(sale.amountCents / sale.quantity) : sale.amountCents;
+      if (!sale.debtCreated && sale.saleType !== 'SUBSCRIPTION') {
+        orderedSales.push({
+          ...sale,
+          sourceSaleIds: [sale.id],
+          unitPriceCents,
+        });
+        continue;
+      }
+
+      const groupKey = [
+        sale.saleType.trim().toUpperCase(),
+        sale.label.trim().toLowerCase(),
+        `${unitPriceCents}`,
+      ].join('::');
+      const existing = groupedDebtSales.get(groupKey);
+      if (!existing) {
+        const groupedSale: SessionDisplaySaleRecord = {
+          ...sale,
+          sourceSaleIds: [sale.id],
+          unitPriceCents,
+        };
+        groupedDebtSales.set(groupKey, groupedSale);
+        orderedSales.push(groupedSale);
+        continue;
+      }
+
+      existing.quantity += sale.quantity;
+      existing.amountCents += sale.amountCents;
+      existing.sourceSaleIds = [...existing.sourceSaleIds, sale.id];
+    }
+
+    return orderedSales;
   }
 }

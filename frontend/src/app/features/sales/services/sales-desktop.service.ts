@@ -27,6 +27,7 @@ export class SalesDesktopService {
     customerName: string;
     saleType: string;
     label: string;
+    quantity: number;
     amountCents: number;
     createDebt: boolean;
   }): Promise<SaleRecord> {

@@ -44,7 +44,7 @@ fn to_create_manual_invoice_line_command(dto: CreateManualInvoiceLineDto) -> Cre
         label: dto.label,
         quantity: dto.quantity,
         unit_price_ht_cents: dto.unit_price_ht_cents,
-        vat_cents: dto.vat_cents,
+        vat_rate_percent: dto.vat_rate_percent,
     }
 }
 
@@ -74,6 +74,7 @@ fn to_invoice_line_dto(view: InvoiceLineView) -> InvoiceLineDto {
         label: view.label,
         quantity: view.quantity,
         unit_price_ht_cents: view.unit_price_ht_cents,
+        vat_rate_percent: view.vat_rate_percent,
         vat_cents: view.vat_cents,
         total_ht_cents: view.total_ht_cents,
         total_cents: view.total_cents,

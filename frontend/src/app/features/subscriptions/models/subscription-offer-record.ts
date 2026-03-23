@@ -3,6 +3,7 @@ export interface SubscriptionOfferRecord {
   name: string;
   priceCents: number;
   includedMinutes: number;
+  vatRatePercent: number;
   status: 'ACTIVE' | 'DISABLED';
 }
 
@@ -16,6 +17,7 @@ export interface SubscriptionOfferUpsertPayload {
   name: string;
   priceCents: number;
   includedMinutes: number;
+  vatRatePercent: number;
 }
 
 export interface TransportError {

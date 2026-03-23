@@ -23,6 +23,8 @@ struct StoredSubscriptionOffer {
     name: String,
     price_cents: u64,
     included_minutes: u32,
+    #[serde(default = "default_subscription_vat_rate_percent")]
+    vat_rate_percent: u32,
     status: String,
 }
 
@@ -140,6 +142,7 @@ impl From<&SubscriptionOffer> for StoredSubscriptionOffer {
             name: offer.name().to_string(),
             price_cents: offer.price_cents(),
             included_minutes: offer.included_minutes(),
+            vat_rate_percent: offer.vat_rate_percent(),
             status: offer.status().as_str().to_string(),
         }
     }
@@ -167,6 +170,7 @@ fn restore_offer(stored: StoredSubscriptionOffer) -> Option<SubscriptionOffer> {
         stored.name,
         stored.price_cents,
         stored.included_minutes,
+        stored.vat_rate_percent,
     )
     .ok()?;
 
@@ -182,4 +186,8 @@ fn resolve_store_path(relative_path: &str) -> PathBuf {
     std::env::current_dir()
         .unwrap_or_else(|_| PathBuf::from("."))
         .join(relative_path)
+}
+
+fn default_subscription_vat_rate_percent() -> u32 {
+    20
 }

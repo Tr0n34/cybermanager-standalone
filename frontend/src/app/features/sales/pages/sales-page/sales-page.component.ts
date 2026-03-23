@@ -23,6 +23,7 @@ export class SalesPageComponent {
   protected readonly createRuleForm = this.formBuilder.group({
     durationMinutes: this.formBuilder.control<number | null>(null),
     priceCents: this.formBuilder.control<number | null>(null),
+    vatRatePercent: this.formBuilder.nonNullable.control(20),
   });
 
   constructor() {
@@ -36,6 +37,7 @@ export class SalesPageComponent {
     this.createRuleForm.setValue({
       durationMinutes: null,
       priceCents: null,
+      vatRatePercent: 20,
     });
   }
 
@@ -52,12 +54,20 @@ export class SalesPageComponent {
 
   protected addRule(): void {
     const value = this.createRuleForm.getRawValue();
-    if (!value.durationMinutes || value.durationMinutes <= 0 || !value.priceCents || value.priceCents <= 0) {
-      this.errorMessage.set('Renseignez une duree et un prix strictement positifs.');
+    if (
+      !value.durationMinutes ||
+      value.durationMinutes <= 0 ||
+      !value.priceCents ||
+      value.priceCents <= 0 ||
+      value.vatRatePercent < 0 ||
+      value.vatRatePercent > 100
+    ) {
+      this.errorMessage.set('Renseignez une duree, un prix et une TVA valides.');
       return;
     }
     const durationMinutes = value.durationMinutes;
     const priceCents = value.priceCents;
+    const vatRatePercent = value.vatRatePercent;
     const nextId = Math.max(0, ...this.draftRules().map((rule) => rule.id)) + 1;
     this.draftRules.update((rules) => [
       ...rules,
@@ -67,6 +77,7 @@ export class SalesPageComponent {
         minutes: durationMinutes % 60,
         durationMinutes,
         priceCents,
+        vatRatePercent,
       },
     ]);
     this.message.set("Ligne ajoutee localement. La grille ne sera enregistree qu'apres clic sur Enregistrer.");
@@ -97,6 +108,12 @@ export class SalesPageComponent {
   protected updatePrice(ruleId: number, priceCents: number): void {
     this.draftRules.update((rules) =>
       rules.map((rule) => (rule.id !== ruleId ? rule : { ...rule, priceCents })),
+    );
+  }
+
+  protected updateVatRate(ruleId: number, vatRatePercent: number): void {
+    this.draftRules.update((rules) =>
+      rules.map((rule) => (rule.id !== ruleId ? rule : { ...rule, vatRatePercent })),
     );
   }
 
